@@ -9,6 +9,7 @@ import { KofiFloat } from '@/features/support/KofiFloat';
 import { GoatCounterTracker } from '@/features/shell/GoatCounterTracker';
 import { GOATCOUNTER_DEBUG, GOATCOUNTER_URL } from '@/lib/analytics';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
+import { THEME_COLOURS } from '@/lib/theme';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -24,10 +25,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-  ],
+  // Dark by default; public/theme-init.js and setTheme() change it when Light is chosen.
+  themeColor: THEME_COLOURS.dark,
 };
 
 // no_onload: GoatCounterTracker counts every page view itself. allow_local only with the development debug flag.
@@ -35,7 +34,13 @@ const GOATCOUNTER_SETTINGS = JSON.stringify(GOATCOUNTER_DEBUG ? { no_onload: tru
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // Dark unless a saved choice says otherwise; theme-init.js may change data-theme before React starts.
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        {/* Blocking on purpose (a few lines): applies a saved Light theme before the first paint, so it never flashes dark. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts -- must run before paint; async would flash the wrong theme */}
+        <script src="/theme-init.js" />
+      </head>
       <body>
         {/* Catches Chrome's one-off install offer before the app starts. React places it in <head>. */}
         <script async src="/install-capture.js" />

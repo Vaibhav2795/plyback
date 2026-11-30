@@ -1,11 +1,12 @@
 'use client';
 
 // Which game is open on the replay screen, and which main tab is showing.
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { capitalize, longDate } from '@/lib/format';
 import type { GameRecord } from '@/types';
-import { playerPath, useNavigate } from './navigation';
+import { isReviewAddress, reviewUrl } from '@/lib/share/reviewLinks';
+import { playerPath, sectionOf, useNavigate } from './navigation';
 import type { LoadedPlayer } from './playerTypes';
 
 export type MainTab = 'stats' | 'games' | 'habits' | 'tree' | 'review';
@@ -102,6 +103,7 @@ export { useGameState };
 /** `player` is read for where "close" and "back" should lead. */
 export function GameSessionProvider({ state, player, children }: { state: GameState; player: LoadedPlayer | null; children: ReactNode }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const pathname = usePathname();
   const { open, setOpen, tab, previousTab, selectTab, show } = state;
   const latest = useRef({ open, tab, player, pathname });
@@ -111,16 +113,38 @@ export function GameSessionProvider({ state, player, children }: { state: GameSt
 
   const home = useCallback(() => (latest.current.player ? playerPath(latest.current.player.username, latest.current.player.platform) : '/'), []);
 
-  const openGame = useCallback((record: GameRecord, options: OpenOptions = {}) => show(record, null, options), [show]);
+  /**
+   * Puts the review's own address in the address bar. Opening it from elsewhere is one new
+   * history entry (Back returns); already on its address, or on the older /replay, it replaces.
+   */
+  const showAddress = useCallback(
+    (record: GameRecord, ply = 0) => {
+      const url = reviewUrl(record, ply);
+      const { pathname: here } = latest.current;
+      if (isReviewAddress(record, here, location.search, { ignoreSide: true })) {
+        if (`${location.pathname}${location.search}` !== url) window.history.replaceState(window.history.state, '', url);
+      } else if (here === '/replay') router.replace(url, { scroll: false });
+      else navigate(url);
+    },
+    [navigate, router],
+  );
+
+  const openGame = useCallback(
+    (record: GameRecord, options: OpenOptions = {}) => {
+      show(record, null, options);
+      showAddress(record, options.ply);
+    },
+    [show, showAddress],
+  );
 
   const openStandalone = useCallback(
     (record: GameRecord, from: GameSource, subtitle?: string, options: OpenOptions = {}) => {
       const { source } = record;
       rememberOpenSaved(from === 'saved' ? record.url : null);
       show(record, { from, title: `${source.white.username} vs ${source.black.username}`, subtitle: subtitle || defaultSubtitle(record) }, options);
-      if (latest.current.pathname !== '/replay') navigate('/replay');
+      showAddress(record, options.ply);
     },
-    [show, navigate],
+    [show, showAddress],
   );
 
   const leaveTo = useCallback(
@@ -153,9 +177,33 @@ export function GameSessionProvider({ state, player, children }: { state: GameSt
     navigate(home());
   }, [setOpen, selectTab, navigate, home]);
 
+  /** Tabs that are not the replay live at the player's address; the replay at the review's. */
+  const selectTabRouted = useCallback(
+    (next: MainTab) => {
+      selectTab(next);
+      const { open: game, player: loaded, pathname: here } = latest.current;
+      if (next === 'review' && game) showAddress(game.record);
+      else if (next !== 'review' && sectionOf(here) === 'replay' && here !== '/replay' && loaded) navigate(playerPath(loaded.username, loaded.platform));
+    },
+    [selectTab, showAddress, navigate],
+  );
+
+  // Back and Forward: the player's address shows a player tab, the review's address the replay.
+  useEffect(() => {
+    const game = latest.current.open;
+    if (sectionOf(pathname) === 'app' && latest.current.tab === 'review') selectTab(previousTab.current === 'review' ? 'games' : previousTab.current);
+    else if (
+      pathname.startsWith('/r/') &&
+      game &&
+      latest.current.tab !== 'review' &&
+      isReviewAddress(game.record, pathname, location.search, { ignoreSide: true })
+    )
+      selectTab('review');
+  }, [pathname, selectTab, previousTab]);
+
   const value = useMemo(
-    () => ({ open, tab, selectTab, openGame, openStandalone, closeGame, goBack }),
-    [open, tab, selectTab, openGame, openStandalone, closeGame, goBack],
+    () => ({ open, tab, selectTab: selectTabRouted, openGame, openStandalone, closeGame, goBack }),
+    [open, tab, selectTabRouted, openGame, openStandalone, closeGame, goBack],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

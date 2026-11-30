@@ -24,6 +24,8 @@ function useReviewValue() {
   const [practice, setPractice] = useStoredState<boolean>(STORAGE_KEYS.practice, true);
   const [explorerSource, setExplorerSource] = useState<'mine' | 'masters'>('mine');
   const [shareMode, setShareMode] = useState<ShareMode | null>(null);
+  // The better-move arrow. Always on for desktop; the phone layout starts with it off.
+  const [bestArrow, setBestArrow] = useState(true);
 
   const analysis = useAnalysis(open, depth);
   const review = analysis.id === (open?.id ?? 0) ? analysis.review : null;
@@ -67,7 +69,9 @@ function useReviewValue() {
     shareMode,
     setShareMode,
     verdict,
-    arrows: review && view ? boardArrows(review, board, view.fen, live) : [],
+    bestArrow,
+    setBestArrow,
+    arrows: review && view ? boardArrows(review, board, view.fen, live, bestArrow) : [],
     evaluation: review ? evalForBar(review, board, verdict) : null,
     rating: review && view ? squareRating(review, board, view.offGame) : null,
     ...controller,

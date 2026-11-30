@@ -1,7 +1,6 @@
 'use client';
 
 // The phone header's Menu and Search sheets.
-import { ClipboardPaste, Download, Heart, Trophy, Users } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { useSheet } from '@/components/ui/overlays';
 import { ClearSavedReviews } from '@/features/home/clearReviews';
@@ -10,6 +9,7 @@ import { openInstallSheet, useInstalled } from '@/features/install/installStore'
 import { KofiButton } from '@/features/support/KofiButton';
 import { useNavigate } from '@/state/navigation';
 import { useModals } from './ModalsProvider';
+import { AppearanceRow } from './ThemeControls';
 import styles from './Header.module.css';
 
 export const MENU_SHEET = 'menu';
@@ -34,34 +34,26 @@ export function MenuSheet() {
             openImport();
           }}
         >
-          <Icon icon={ClipboardPaste} />
           Paste a game
         </button>
         <button type="button" onClick={() => go('/top-players')}>
-          <Icon icon={Trophy} />
           Top players
         </button>
         <button type="button" onClick={() => go('/compare')}>
-          <Icon icon={Users} />
           Compare
         </button>
         {!installed && (
           <button type="button" onClick={openInstallSheet}>
-            <Icon icon={Download} />
             Install app
           </button>
         )}
+        <AppearanceRow />
         <ClearSavedReviews variant="menu" />
-        <KofiButton onClick={hide}>
-          <Icon icon={Heart} />
-          Support
-        </KofiButton>
+        <KofiButton onClick={hide}>Support</KofiButton>
       </nav>
     </BottomSheet>
   );
 }
-
-const Icon = ({ icon: Glyph }: { icon: typeof Heart }) => <Glyph size={20} strokeWidth={1.75} aria-hidden="true" />;
 
 export function SearchSheet() {
   const { open, hide } = useSheet(SEARCH_SHEET);

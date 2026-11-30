@@ -3,7 +3,7 @@
 }
 .float {
   position: fixed;
-  left: 20px;
+  right: 20px;
   bottom: calc(20px + env(safe-area-inset-bottom));
   /* Above the page and header (20) and dropdowns (30), below modals (50) and sheets (60). */
   z-index: 40;
@@ -91,8 +91,8 @@
   .float {
     width: 44px;
     height: 44px;
-    left: 14px;
-    bottom: calc(14px + env(safe-area-inset-bottom));
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
   }
   .link {
     justify-content: center;
@@ -108,7 +108,7 @@
   .float:focus-within .hide {
     position: absolute;
     top: -10px;
-    right: -10px;
+    left: -10px;
     width: 22px;
     height: 22px;
     margin: 0;

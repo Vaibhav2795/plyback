@@ -41,9 +41,9 @@ const useHidden = () =>
     () => false,
   );
 
-/** Every page, except while a player loads, and Replay below 900px wide (its move controls sit at the bottom). */
+/** Every page, except while a player loads, and Replay on phones and tablets (its controls take the bottom). */
 function useAllowedHere() {
-  const narrow = useMediaQuery('(max-width: 900px)');
+  const narrow = useMediaQuery('(max-width: 900px), (pointer: coarse) and (max-height: 500px)');
   const screen = useScreen();
   const { tab } = useGameSession();
   if (screen === 'loading') return false;

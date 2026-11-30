@@ -20,6 +20,8 @@ export type AnalyticsEvent =
   | 'top-players-opened'
   | 'compare-opened'
   | 'kofi-clicked'
+  | 'theme-light'
+  | 'theme-dark'
   | 'habits-report'
   | 'practice-solved'
   | 'explore-line'

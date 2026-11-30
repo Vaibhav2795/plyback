@@ -9,6 +9,7 @@ import text from '@/components/ui/text.module.css';
 import { useIsClient } from '@/hooks/useStoredState';
 import { track } from '@/lib/analytics';
 import { shareLink } from '@/lib/share/links';
+import { SITE_URL } from '@/lib/site';
 import type { Review } from '@/types';
 import { buildCard, type ShareMode } from './cardData';
 import { CARD_HEIGHT, CARD_WIDTH, drawCard } from './drawCard';
@@ -58,19 +59,18 @@ interface Props {
   review: Review;
   mode: ShareMode;
   ply: number;
-  user: string;
   onClose: () => void;
 }
 
-export default function ShareDialog({ review, mode, ply, user, onClose }: Props) {
+export default function ShareDialog({ review, mode, ply, onClose }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const linkBox = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState('');
   const isClient = useIsClient();
   // Fixed when the dialog opens.
   const [shared] = useState(() => {
-    const built = buildCard(review, mode, ply, user, location.host);
-    return { ...built, link: shareLink(review.record, built.ply, location.origin) };
+    const built = buildCard(review, mode, ply, location.host);
+    return { ...built, link: shareLink(review.record, built.ply, SITE_URL) };
   });
 
   useEffect(() => {

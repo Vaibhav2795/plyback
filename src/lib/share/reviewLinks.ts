@@ -4,6 +4,7 @@ import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from
 import { compactPgn } from '@/lib/chess/pgn';
 import type { GameRecord } from '@/types';
 import { encodePgnFragment } from './links';
+import { writeCardParams } from './reviewCard';
 import { writeSummary, type ReviewSummary } from './reviewSummary';
 
 /** Longer links break in some apps; pasted games over this offer only the image and PGN. */
@@ -32,14 +33,18 @@ export function targetPath(target: ReviewTarget): string {
   return `/r/p?g=${compressToEncodedURIComponent(target.pgn)}`;
 }
 
-/** The link to share, or tooLong when a pasted game does not fit in a link. */
-export function reviewLink(record: GameRecord, summary: ReviewSummary | null, origin: string) {
+/**
+ * The link to share, or tooLong when a pasted game does not fit in a link. It carries the card's
+ * data (names, ratings, result, final position…), so its preview image renders without fetching.
+ */
+export function reviewLink(record: GameRecord, summary: ReviewSummary | null, origin: string, fen: string) {
   const path = targetPath(reviewTarget(record));
   const [pathname, own = ''] = path.split('?');
   const query = new URLSearchParams(own);
   // Whose side the board is seen from, when it is Black.
   if (record.colour === 'black') query.set('side', 'b');
   if (summary) writeSummary(query, summary);
+  writeCardParams(query, record.source, fen);
   // Commas are fine in a query and keep "w=0,1,3" readable.
   const search = query.toString().replace(/%2C/gi, ',');
   const url = `${origin}${pathname}${search ? `?${search}` : ''}`;
@@ -79,34 +84,95 @@ export function replayAddress(target: ReviewTarget, blackSide: boolean): string 
   return `/replay?${query}${hash}`;
 }
 
-/** The preview image's address for a target, carrying the side and summary params along. */
-export function reviewOgPath(target: ReviewTarget, query: Query): string {
+/** Params the preview image uses: the card's data, the side and the summary. */
+const CARD_PARAMS = ['wn', 'bn', 'wr', 'br', 'r', 'f', 's', 'tc', 'd', 'side', 'wa', 'ba', 'w', 'b'];
+
+/**
+ * The preview image's path: where to find the game (k, u, y, mo, id, or g for a pasted PGN),
+ * plus any card params the link carries. With card params the image needs no fetching; a clean
+ * address bar link has none, so the image route reads the game itself.
+ */
+export function reviewImagePath(query: Query, target: ReviewTarget | null): string {
   const out = new URLSearchParams();
-  if (target.kind === 'chesscom') {
+  if (target?.kind === 'chesscom') {
     out.set('k', 'c');
     out.set('u', target.user);
     out.set('y', String(target.year));
-    out.set('m', String(target.month).padStart(2, '0'));
+    out.set('mo', String(target.month).padStart(2, '0'));
     out.set('id', target.id);
-  } else if (target.kind === 'lichess') {
+  } else if (target?.kind === 'lichess') {
     out.set('k', 'l');
     out.set('id', target.id);
-  } else {
+  } else if (target?.kind === 'pgn') {
     out.set('k', 'p');
     out.set('g', one(query.g) ?? compressToEncodedURIComponent(target.pgn));
   }
-  for (const key of ['side', 'wa', 'ba', 'w', 'b']) {
+  for (const key of CARD_PARAMS) {
     const value = one(query[key]);
-    if (value && value.length < 20) out.set(key, value);
+    if (value && value.length <= 80) out.set(key, value);
   }
-  return `/r/og?${out}`;
+  return `/r/og?${out.toString().replace(/%2C/gi, ',')}`;
 }
 
-/** Reads reviewOgPath's query back into a target. */
-export function readOgTarget(query: Query): ReviewTarget | null {
+/** Reads reviewImagePath's query back into a target. */
+export function readImageTarget(query: Query): ReviewTarget | null {
   const k = one(query.k);
-  if (k === 'c') return readTarget('c', [one(query.u) ?? '', one(query.y) ?? '', one(query.m) ?? '', one(query.id) ?? ''], query);
+  if (k === 'c') return readTarget('c', [one(query.u) ?? '', one(query.y) ?? '', one(query.mo) ?? '', one(query.id) ?? ''], query);
   if (k === 'l') return readTarget('l', [one(query.id) ?? ''], query);
   if (k === 'p') return readTarget('p', [], query);
   return null;
+}
+
+// ── The address bar ─────────────────────────────────────────────────────────────────────────────
+// Every open review has a clean, shareable address: the target path, ?side=b when the board is
+// seen from Black, and ?m={ply} for the move on the board. No preview params.
+
+/** The address of a review at a move: /r/c/hikaru/2026/11/123?side=b&m=24. */
+export function reviewUrl(record: GameRecord, ply = 0): string {
+  const [pathname, own = ''] = targetPath(reviewTarget(record)).split('?');
+  const query = new URLSearchParams(own);
+  if (record.colour === 'black') query.set('side', 'b');
+  if (ply > 0) query.set('m', String(ply));
+  const search = query.toString();
+  return `${pathname}${search ? `?${search}` : ''}`;
+}
+
+/** The move asked for by ?m, or 0. */
+export function plyFromQuery(query: Query): number {
+  const value = Number(one(query.m));
+  return Number.isInteger(value) && value > 0 && value < 2000 ? value : 0;
+}
+
+/** Whether an address (path and query) is this review's, whatever the move (and, if asked, side). */
+export function isReviewAddress(record: GameRecord, pathname: string, search: string, { ignoreSide = false } = {}): boolean {
+  const strip = (url: string) => {
+    const [path, query = ''] = url.split('?');
+    const params = new URLSearchParams(query);
+    params.delete('m');
+    if (ignoreSide) params.delete('side');
+    params.sort();
+    return `${decodeURIComponent(path).toLowerCase()}?${params}`;
+  };
+  return strip(reviewUrl(record)) === strip(`${pathname}${search.startsWith('?') || !search ? search : `?${search}`}`);
+}
+
+/** Whether two targets name the same game. */
+export function sameTarget(a: ReviewTarget, b: ReviewTarget): boolean {
+  if (a.kind === 'chesscom' && b.kind === 'chesscom') return a.id === b.id;
+  if (a.kind === 'lichess' && b.kind === 'lichess') return a.id === b.id;
+  if (a.kind === 'pgn' && b.kind === 'pgn') return compactPgn(a.pgn) === compactPgn(b.pgn);
+  return false;
+}
+
+/** Paths at the top level that are Plyback's own, never Lichess game ids. */
+const RESERVED = new Set(['player', 'lichess', 'replay', 'compare', 'r']);
+
+/**
+ * plyback.xyz/{Lichess id}, /{id}/white or /{id}/black → /r/l/{id}. Lichess game ids are 8
+ * characters; a 12-character id (a player's own game link) is the game id plus 4 more.
+ */
+export function lichessShortcut(id: string, colour?: string): string | null {
+  if (!/^[A-Za-z0-9]{8}([A-Za-z0-9]{4})?$/.test(id) || RESERVED.has(id.toLowerCase())) return null;
+  if (colour !== undefined && colour !== 'white' && colour !== 'black') return null;
+  return `/r/l/${id.slice(0, 8)}${colour === 'black' ? '?side=b' : ''}`;
 }

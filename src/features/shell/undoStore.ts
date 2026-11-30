@@ -4,8 +4,9 @@ import { useSyncExternalStore } from 'react';
 export interface ToastState {
   id: number;
   message: string;
-  actionLabel: string;
-  action: () => void;
+  /** Without one, the toast is just a message (e.g. "Link copied ✓"). */
+  actionLabel?: string;
+  action?: () => void;
   /** Milliseconds before it hides by itself, or null to stay until acted on or dismissed. */
   duration: number | null;
 }

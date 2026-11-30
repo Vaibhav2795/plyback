@@ -9,7 +9,8 @@ import type { Review } from '@/types';
 import { useReview } from '../ReviewProvider';
 import styles from './Summary.module.css';
 
-function List({ review }: { review: Review }) {
+/** `onJumped` runs after jumping to a move (the phone's Summary sheet closes itself). */
+function List({ review, onJumped }: { review: Review; onJumped?: () => void }) {
   const { jump } = useReview();
   const points = turningPoints(review.rated);
   if (!points.length)
@@ -17,7 +18,14 @@ function List({ review }: { review: Review }) {
   return points.map(({ index, move }) => {
     const played = review.moves[index];
     return (
-      <button key={index} type="button" onClick={() => jump(index + 1)}>
+      <button
+        key={index}
+        type="button"
+        onClick={() => {
+          jump(index + 1);
+          onJumped?.();
+        }}
+      >
         <ClassBadge kind={move.classification} />
         <b>
           {moveNumber(index)} {played.san}
@@ -31,7 +39,7 @@ function List({ review }: { review: Review }) {
   });
 }
 
-export function TurningPoints({ review }: { review: Review }) {
+export function TurningPoints({ review, onJumped }: { review: Review; onJumped?: () => void }) {
   const { jumpTurningPoint } = useReview();
   return (
     <div>
@@ -47,7 +55,7 @@ export function TurningPoints({ review }: { review: Review }) {
         </div>
       </div>
       <div className={styles.moments}>
-        <List review={review} />
+        <List review={review} onJumped={onJumped} />
       </div>
     </div>
   );

@@ -174,9 +174,18 @@
   gap: 12px;
   margin: 0 0 14px;
 }
+.topActions {
+  display: flex;
+  gap: 8px;
+}
 .back {
   display: inline-block;
   margin: 0;
+  padding: 0 0 1px;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
   font-size: 14px;
   color: var(--mute);
   text-decoration: none;
@@ -284,11 +293,11 @@
 }
 
 /*
- * Desktop: the floating Ko-fi button sits at the bottom left (left 20px, about 165px wide).
- * While it is there, the replay starts to its right, so it never covers the board.
+ * Desktop: the floating Ko-fi button sits at the bottom right (right 20px, about 165px wide).
+ * While it is there, the replay ends to its left, so it never covers the move controls.
  */
 @media (min-width: 901px) {
   :global(body:has([data-kofi-reserve])) .replay {
-    margin-left: max(0px, calc(200px - max(3vw, 14px) - max(0px, (100vw - 1280px) / 2)));
+    margin-right: max(0px, calc(200px - max(3vw, 14px) - max(0px, (100vw - 1280px) / 2)));
   }
 }
