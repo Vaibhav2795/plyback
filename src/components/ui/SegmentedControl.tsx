@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
 import { cx } from './cx';
 import styles from './SegmentedControl.module.css';
 
@@ -15,10 +18,27 @@ interface Props<T extends string> {
 }
 
 export function SegmentedControl<T extends string>({ options, value, onChange, label, className }: Props<T>) {
+  const group = useRef<HTMLDivElement>(null);
+  const active = useRef<HTMLButtonElement>(null);
+  // Where the row scrolls sideways (phones), keep the chosen option in view. Only the row scrolls.
+  useEffect(() => {
+    const row = group.current;
+    const button = active.current;
+    if (!row || !button || row.scrollWidth <= row.clientWidth) return;
+    const left = button.offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft || left + button.offsetWidth > row.scrollLeft + row.clientWidth)
+      row.scrollTo({ left: left - (row.clientWidth - button.offsetWidth) / 2, behavior: 'smooth' });
+  }, [value]);
   return (
-    <div className={cx(styles.group, className)} role="group" aria-label={label}>
+    <div ref={group} className={cx(styles.group, className)} role="group" aria-label={label}>
       {options.map((option) => (
-        <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
+        <button
+          key={option.value}
+          ref={option.value === value ? active : undefined}
+          type="button"
+          aria-pressed={option.value === value}
+          onClick={() => onChange(option.value)}
+        >
           {option.label}
         </button>
       ))}

@@ -291,3 +291,137 @@
     min-height: 44px;
   }
 }
+
+/* ── Phones (≤ 600px) ─────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  /* Room under the sticky header, so the title is never tucked beneath it. */
+  .screen {
+    padding-top: 24px;
+  }
+
+  /* Time controls: one row of plain text tabs that scrolls sideways. */
+  .tools .categories {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: calc(100% + 2 * max(3vw, 14px));
+    margin: 0 calc(-1 * max(3vw, 14px));
+    padding: 0 max(3vw, 14px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: max(3vw, 14px);
+    scrollbar-width: none;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .tools .categories::-webkit-scrollbar {
+    display: none;
+  }
+  .tools .categories button {
+    flex: none;
+    scroll-snap-align: start;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    font-size: 15px;
+  }
+  .tools .categories button[aria-pressed='true'] {
+    background: none;
+    box-shadow: none;
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  /* Player pills: the row keeps the page padding, so the first pill lines up with the search. */
+  .pills {
+    scroll-padding-inline: max(3vw, 14px);
+  }
+  /* The avatar is the pill's first child: 24px. */
+  .pill > :first-child {
+    width: 24px;
+    height: 24px;
+  }
+  .pill[aria-pressed='true'] {
+    border-color: var(--ink);
+  }
+
+  /* Games: compact rows instead of a table. */
+  .gamesTable thead {
+    display: none;
+  }
+  .gamesTable,
+  .gamesTable tbody {
+    display: block;
+  }
+  .gamesTable .gameRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .gamesTable .gameRow:last-child {
+    border-bottom: 0;
+  }
+  /* tbody and :first/last-child outrank the table's own cell padding. */
+  .gamesTable tbody .gameRow td,
+  .gamesTable tbody .gameRow td:first-child,
+  .gamesTable tbody .gameRow td:last-child {
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+  /* No opening column or "Replay" text on phones: the whole row opens the game. */
+  .gamesTable tbody .gameRow td:nth-child(3),
+  .gamesTable tbody .gameRow td:last-child.gameGo {
+    display: none;
+  }
+  .gameMain {
+    min-width: 0;
+  }
+  .thumb {
+    width: 44px;
+    height: 44px;
+  }
+  .gameText {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .gameName,
+  .gameMeta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gameName b {
+    font-weight: 600;
+  }
+  .gameMeta {
+    font-size: 12px;
+  }
+  .gameResult {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Card header: name and count left, "Full stats →" right. */
+  .gamesHeader {
+    padding: 14px;
+  }
+  .gamesHeader > div {
+    min-width: 0;
+  }
+}
+/* Very narrow: "Full stats →" goes below the name rather than squeezing it. */
+@media (max-width: 360px) {
+  .gamesHeader .fullStats {
+    width: 100%;
+  }
+}

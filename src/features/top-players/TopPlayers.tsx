@@ -82,7 +82,7 @@ export default function TopPlayers() {
             value={top.query}
             onChange={(e) => top.setQuery(e.target.value)}
           />
-          <SegmentedControl label="Leaderboard" options={top.categories} value={top.category} onChange={top.changeCategory} />
+          <SegmentedControl label="Leaderboard" className={styles.categories} options={top.categories} value={top.category} onChange={top.changeCategory} />
         </div>
       </div>
       <ErrorBoundary area="the leaderboard">

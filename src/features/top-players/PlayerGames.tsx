@@ -49,7 +49,7 @@ function GamesTable({ username, pages }: { username: string; pages: PagedGames }
   const { openStandalone } = useGameSession();
   const open = useCallback((game: SourceGame) => openStandalone(toRecord(game, username), 'tops'), [openStandalone, username]);
   return (
-    <Table flush>
+    <Table flush className={styles.gamesTable}>
       <thead>
         <tr>
           <th>Opponent</th>

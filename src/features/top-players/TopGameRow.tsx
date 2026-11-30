@@ -30,24 +30,26 @@ function gameDate(time: number) {
 export const TopGameRow = memo(function TopGameRow({ game, username, onOpen }: { game: SourceGame; username: string; onOpen: (game: SourceGame) => void }) {
   const record = toRecord(game, username);
   return (
-    <tr className={table.clickable} onClick={() => onOpen(game)}>
-      <td>
+    <tr className={cx(table.clickable, styles.gameRow)} onClick={() => onOpen(game)}>
+      <td className={styles.gameMain}>
         <div className={styles.cell}>
-          <MiniBoard fen={finalPosition(game)} flipped={record.colour === 'black'} />
-          <div>
-            <b>{record.opponent}</b> <span className={text.mute}>{record.opponentRating}</span>
-            <span className={table.sub}>
+          <MiniBoard fen={finalPosition(game)} flipped={record.colour === 'black'} className={styles.thumb} />
+          <div className={styles.gameText}>
+            <span className={styles.gameName}>
+              <b>{record.opponent}</b> <span className={text.mute}>{record.opponentRating}</span>
+            </span>
+            <span className={cx(table.sub, styles.gameMeta)}>
               {capitalize(record.timeClass)} · {record.colour === 'white' ? 'White' : 'Black'} · {gameDate(record.endedAt)}
             </span>
           </div>
         </div>
       </td>
-      <td>
+      <td className={styles.gameResult}>
         <ResultBadge result={record.result} />
         <span className={table.sub}>{endReasonLabel(record.endReason)}</span>
       </td>
       <td className={cx(table.hideMedium, table.opening)}>{openingName(game)}</td>
-      <td className={table.number}>
+      <td className={cx(table.number, styles.gameGo)}>
         <button type="button" className={table.go}>
           Replay →
         </button>
