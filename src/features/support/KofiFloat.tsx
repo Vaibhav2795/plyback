@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { cx } from '@/components/ui/cx';
 import { useOverlayState } from '@/components/ui/overlays';
 import { useScreen } from '@/features/shell/useScreen';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -50,12 +51,37 @@ function useAllowedHere() {
   return !(narrow && screen === 'app' && tab === 'review');
 }
 
+const SETTLE_MS = 250;
+
+/** True while the page is being scrolled down; false on scroll up and once scrolling stops. */
+function useScrollingDown() {
+  const [down, setDown] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) > 4) setDown(y > last);
+      last = y;
+      clearTimeout(timer);
+      timer = setTimeout(() => setDown(false), SETTLE_MS);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      removeEventListener('scroll', onScroll);
+      clearTimeout(timer);
+    };
+  }, []);
+  return down;
+}
+
 /** A floating "Buy me a coffee" link, shown two seconds after the page loads. */
 export function KofiFloat() {
   const [ready, setReady] = useState(false);
   const hidden = useHidden();
   const overlay = useOverlayState();
   const allowed = useAllowedHere();
+  const scrollingDown = useScrollingDown();
 
   useEffect(() => {
     const timer = setTimeout(() => setReady(true), APPEAR_MS);
@@ -71,7 +97,7 @@ export function KofiFloat() {
         <>
           {/* Room at the end of the page, so the button never covers the last row. */}
           <div className={styles.spacer} aria-hidden="true" />
-          <div className={styles.float} hidden={overlay}>
+          <div className={cx(styles.float, scrollingDown && styles.away)} hidden={overlay}>
             <KofiButton className={styles.link} aria-label="Support Plyback on Ko-fi">
               <span aria-hidden="true">☕</span>
               <span className={styles.label}> Buy me a coffee</span>

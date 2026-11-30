@@ -21,6 +21,17 @@
 .float[hidden] {
   display: none;
 }
+/* Steps aside while the page scrolls down; back on scroll up or when scrolling stops. */
+.away {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+.float {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
 .float:hover,
 .float:focus-within {
   border-color: var(--mute);
@@ -80,6 +91,10 @@
 @media (prefers-reduced-motion: reduce) {
   .float {
     animation: none;
+    transition: none;
+  }
+  .away {
+    transform: none;
   }
   .hide {
     transition: none;
@@ -103,27 +118,28 @@
   .label {
     display: none;
   }
+  /* A small × attached to the circle's top-right corner (20px), with a 44px tap area. */
   .hide,
   .float:hover .hide,
   .float:focus-within .hide {
     position: absolute;
-    top: -10px;
-    left: -10px;
-    width: 22px;
-    height: 22px;
+    top: -6px;
+    right: -6px;
+    width: 20px;
+    height: 20px;
     margin: 0;
     opacity: 1;
     border: 1px solid var(--line);
     background: var(--bg);
-    font-size: 13px;
+    font-size: 12px;
   }
-  /* A 44px tap area around the small hide button. */
   .hide::before {
     content: '';
     position: absolute;
-    inset: -11px;
+    inset: -12px;
   }
+  /* The button (44) + 32px + the home indicator, so the last row is never under it. */
   .spacer {
-    height: 72px;
+    height: calc(76px + env(safe-area-inset-bottom));
   }
 }
