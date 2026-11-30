@@ -28,6 +28,9 @@ function HoverLabel({ review, ply, x, size }: { review: Review; ply: number; x: 
 }
 
 /** White's winning chances over the game; click to jump. */
+/** The selected move's marker on the graph. */
+const CURRENT = '#6366f1';
+
 export function EvalGraph({ review }: { review: Review }) {
   const { board, go, setPanel } = useReview();
   const [ref, { width, height }] = useResizeObserver<SVGSVGElement>();
@@ -62,12 +65,15 @@ export function EvalGraph({ review }: { review: Review }) {
             <rect width={width} height={height} fill="#403d39" />
             {area && <path d={area} fill="#f3f3f3" />}
             <line x1="0" x2={width} y1={height / 2} y2={height / 2} stroke="#999" strokeDasharray="3 3" opacity=".6" />
-            <line x1={x(board.ply)} x2={x(board.ply)} y1="0" y2={height} stroke="var(--acc)" strokeWidth="2.5" />
+            {/* The current move, in indigo (the logo's colour): it shows on both White's light area and
+                Black's dark one, in either theme, and never looks like an error dot. */}
+            <line x1={x(board.ply)} x2={x(board.ply)} y1="0" y2={height} stroke={CURRENT} strokeWidth="2" />
             {review.rated.map((move, i) =>
               move.classification === 'mistake' || move.classification === 'blunder' ? (
                 <circle key={i} cx={x(i + 1)} cy={y(evals[i + 1].cp)} r="4.5" fill={`var(--${move.classification})`} stroke="#fff" strokeWidth="1.5" />
               ) : null,
             )}
+            {evals[board.ply] && <circle cx={x(board.ply)} cy={y(evals[board.ply].cp)} r="5" fill={CURRENT} stroke="#fff" strokeWidth="1.5" />}
             {hover != null && evals[hover] && <HoverLabel review={review} ply={hover} x={x(hover)} size={{ width, height }} />}
           </>
         )}
