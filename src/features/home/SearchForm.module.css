@@ -1,0 +1,98 @@
+.form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dropdown {
+  display: contents;
+}
+/* The phone version of the platform choice. */
+.toggle {
+  display: none;
+}
+.user:focus,
+.user:focus-visible {
+  outline: none;
+  border-color: var(--mute);
+}
+.header .user {
+  width: 220px;
+  min-height: 38px;
+}
+.header .submit {
+  min-height: 38px;
+}
+.hero {
+  gap: 10px;
+  max-width: 520px;
+}
+.hero .site {
+  min-height: 52px;
+  height: 100%;
+  border-radius: 12px;
+  padding: 0 14px;
+  font-size: 16px;
+}
+.hero .user {
+  flex: 1 1 180px;
+  width: 220px;
+  min-height: 52px;
+  font-size: 16px;
+  border-radius: 12px;
+  padding: 0 16px;
+}
+.hero .submit {
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 12px;
+}
+.sheet {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.sheet .toggle {
+  display: flex;
+}
+.sheet .user,
+.sheet .submit {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+  border-radius: 12px;
+}
+@media (max-width: 600px) {
+  .form {
+    width: 100%;
+  }
+  .hero {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 10px;
+    max-width: none;
+  }
+  .hero .dropdown {
+    display: none;
+  }
+  .hero .toggle {
+    display: flex;
+    gap: 20px;
+  }
+  .hero .toggle button,
+  .sheet .toggle button {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .hero .user,
+  .hero .submit {
+    width: 100%;
+    flex: none;
+  }
+  .header .user {
+    flex: 1 1 140px;
+    width: auto;
+  }
+  .hero .user {
+    width: auto;
+  }
+}

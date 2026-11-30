@@ -1,0 +1,297 @@
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.head h2 {
+  font-size: 16px;
+}
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 40px;
+}
+.span3 {
+  grid-column: span 3;
+}
+.span4 {
+  grid-column: span 4;
+}
+.span8 {
+  grid-column: span 8;
+}
+.span12 {
+  grid-column: span 12;
+}
+.kpi {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.label {
+  font-size: 12.5px;
+  color: var(--mute);
+  font-weight: 500;
+}
+.kpi > b {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.chartCard {
+  padding: 0;
+  overflow: hidden;
+}
+.speeds {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) repeat(auto-fit, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.speedsTitle {
+  padding: 16px 20px;
+  display: grid;
+  align-content: center;
+}
+.chartCard .speedsTitle h3 {
+  margin: 0;
+}
+.speed {
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  padding: 14px 18px;
+  display: grid;
+  gap: 2px;
+  color: var(--ink);
+}
+.speed > b {
+  font-size: 21px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.speed[aria-pressed='true'] {
+  background: var(--card2);
+}
+.speed:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.speed:not(:disabled):not([aria-pressed='true']):hover {
+  background: color-mix(in srgb, var(--card2) 50%, transparent);
+}
+.figure {
+  position: relative;
+  min-height: 260px;
+  margin: 8px 6px 4px;
+}
+.figure svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ledger {
+  display: grid;
+  font-size: 14px;
+}
+.ledgerHead {
+  margin: 10px 0 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--mute);
+  font-weight: 500;
+}
+.ledgerHead:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 6px 0;
+  align-items: center;
+  font-size: 13.5px;
+}
+.entry.three {
+  grid-template-columns: minmax(0, 1fr) 3.5em 3.5em;
+}
+.count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  min-width: 3em;
+}
+.entry.columns {
+  font-size: 12px;
+  color: var(--mute);
+  border-bottom: 1px solid var(--line);
+  padding-top: 0;
+}
+.total {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 12px;
+  font-weight: 600;
+}
+.insight {
+  grid-template-columns: 1fr;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 13.5px;
+}
+.insight:last-child {
+  border-bottom: 0;
+}
+.insight:first-child {
+  padding-top: 0;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 10px;
+  height: 200px;
+}
+.slot {
+  display: grid;
+  grid-template-rows: 18px 1fr 16px 14px;
+  gap: 4px;
+  text-align: center;
+}
+.slotScore {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.slotBar {
+  position: relative;
+  background: var(--card2);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.slotBar i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.slotBar i.best {
+  background: var(--ink);
+}
+.slotLabel {
+  font-size: 11.5px;
+  color: var(--mute);
+}
+.slotGames {
+  font-size: 10.5px;
+  color: var(--mute);
+  opacity: 0.8;
+}
+.subtitle {
+  margin: 2px 0 0;
+}
+.card .opponentSearch {
+  min-height: 36px;
+  font-size: 14px;
+  width: 220px;
+}
+@media (max-width: 1000px) {
+  .span3 {
+    grid-column: span 6;
+  }
+  .span4,
+  .span8 {
+    grid-column: span 12;
+  }
+}
+@media (max-width: 600px) {
+  .span3 {
+    grid-column: span 6;
+  }
+  .bento {
+    gap: 10px;
+  }
+  .kpi > b {
+    font-size: 20px;
+  }
+  .chartCard {
+    padding: 0;
+  }
+  .speeds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .speedsTitle {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--line);
+    padding: 12px 14px;
+  }
+  .speed {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+  }
+  .speed:nth-child(even) {
+    border-left: 0;
+  }
+  .slots {
+    gap: 5px;
+  }
+  .slotGames {
+    display: none;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .ledgerHead,
+  .slotLabel {
+    font-size: 12px;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .card .opponentSearch {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+/* Head-to-head: the whole row opens that opponent's games. */
+.h2hRow {
+  cursor: pointer;
+}
+.h2hRow:hover td {
+  background: var(--card2);
+}
+.h2hGoIcon {
+  display: none;
+}
+@media (max-width: 600px) {
+  .h2hGoText {
+    display: none;
+  }
+  .h2hGoIcon {
+    display: block;
+    color: var(--mute);
+  }
+  .card .h2hGo {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin-right: -12px;
+  }
+  .h2hName {
+    min-width: 0;
+  }
+}

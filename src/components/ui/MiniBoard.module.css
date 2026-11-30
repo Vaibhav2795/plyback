@@ -1,0 +1,28 @@
+.board {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border-radius: 4px;
+  overflow: hidden;
+  flex: none;
+  background: var(--card2);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.square {
+  position: relative;
+  display: block;
+}
+.light {
+  background: var(--sqL);
+}
+.dark {
+  background: var(--sqD);
+}
+@media (max-width: 600px) {
+  .board {
+    width: 48px;
+    height: 48px;
+  }
+}

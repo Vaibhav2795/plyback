@@ -1,0 +1,129 @@
+.spacer {
+  height: 72px;
+}
+.float {
+  position: fixed;
+  left: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  /* Above the page and header (20) and dropdowns (30), below modals (50) and sheets (60). */
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
+  animation: appear 0.35s ease-out both;
+}
+.float[hidden] {
+  display: none;
+}
+.float:hover,
+.float:focus-within {
+  border-color: var(--mute);
+}
+.link {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: pre;
+}
+.hide {
+  display: grid;
+  place-items: center;
+  width: 0;
+  height: 28px;
+  margin-right: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--mute);
+  opacity: 0;
+  transition:
+    width 0.15s,
+    opacity 0.15s;
+}
+.hide:hover {
+  color: var(--ink);
+}
+/* Desktop: the hide button opens up on hover or keyboard focus. */
+.float:hover .hide,
+.float:focus-within .hide {
+  width: 28px;
+  margin: 0 4px 0 -8px;
+  opacity: 1;
+}
+.link:focus-visible,
+.hide:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    animation: none;
+  }
+  .hide {
+    transition: none;
+  }
+}
+
+/* Phones: a 44px coffee circle, with the hide button always showing at its corner. */
+@media (max-width: 600px) {
+  .float {
+    width: 44px;
+    height: 44px;
+    left: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  .link {
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    font-size: 18px;
+  }
+  .label {
+    display: none;
+  }
+  .hide,
+  .float:hover .hide,
+  .float:focus-within .hide {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    opacity: 1;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 13px;
+  }
+  /* A 44px tap area around the small hide button. */
+  .hide::before {
+    content: '';
+    position: absolute;
+    inset: -11px;
+  }
+  .spacer {
+    height: 72px;
+  }
+}

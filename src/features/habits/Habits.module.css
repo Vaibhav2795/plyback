@@ -1,0 +1,150 @@
+.habits {
+  padding-bottom: 40px;
+}
+.intro,
+.results {
+  max-width: 760px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+.intro h2,
+.results h2 {
+  font-size: 16px;
+}
+.intro p,
+.results p {
+  margin: 0;
+}
+.lead {
+  font-size: 15px;
+}
+.what {
+  color: var(--mute);
+  font-size: 13.5px;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.progress {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--card2);
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ink);
+  transition: width 0.3s;
+}
+.results {
+  gap: 8px;
+  justify-items: stretch;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.head h2 {
+  padding-bottom: 11px;
+}
+.results p.summary {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.summary .rerun {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 14px;
+  padding: 0;
+}
+.error {
+  color: var(--L);
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+.habit {
+  margin-top: 6px;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.habit h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.results p.facts {
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.results p.tip {
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+.example {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  padding: 8px;
+}
+.example:hover {
+  border-color: var(--mute);
+}
+.example .board {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.example b,
+.example .note {
+  display: block;
+  font-size: 12.5px;
+}
+.note {
+  color: var(--mute);
+}
+@media (max-width: 600px) {
+  .intro .actions {
+    width: 100%;
+  }
+  .intro .actions button {
+    width: 100%;
+  }
+  .examples {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .example {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+  }
+}

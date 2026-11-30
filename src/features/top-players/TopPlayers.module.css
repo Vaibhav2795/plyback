@@ -1,0 +1,293 @@
+.screen {
+  padding: 36px max(max(3vw, 14px), calc((100% - 1280px) / 2 + max(3vw, 14px))) 72px;
+  min-height: calc(100vh - 65px);
+}
+.screen h2 {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+.error {
+  color: var(--L);
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.tools {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tools .search {
+  min-height: 38px;
+  font-size: 14px;
+  width: 220px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 14px;
+  align-items: start;
+}
+.players {
+  max-height: min(70vh, 640px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.players::-webkit-scrollbar {
+  display: none;
+}
+.message {
+  padding: 18px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 2em 40px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  padding: 9px 16px;
+  font-size: 13.5px;
+}
+.row:hover,
+.row[aria-pressed='true'] {
+  background: var(--card2);
+}
+.row[aria-pressed='true'] {
+  box-shadow: inset 2px 0 var(--ink);
+}
+.rank {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.row b {
+  font-weight: 600;
+}
+.fullName {
+  display: block;
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.score {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+}
+.viewing {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 0;
+}
+.selected {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 16px;
+  font-size: 13.5px;
+  text-align: left;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+.viewing.shown .selected {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.selected b {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.selected .score {
+  margin-left: auto;
+}
+.jump {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+}
+.selected:hover .jump {
+  color: var(--ink);
+  border-color: var(--mute);
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  border-top: 1px solid var(--line);
+}
+.footer.end {
+  padding: 14px;
+}
+.gamesHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 64px;
+  z-index: 4;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--r) var(--r) 0 0;
+}
+.gamesHeader b {
+  font-size: 15px;
+}
+.gamesHeader .fullStats {
+  min-height: 34px;
+  font-size: 13px;
+}
+.loaded {
+  display: block;
+}
+.skeletons {
+  padding: 16px 20px;
+  display: grid;
+  gap: 14px;
+}
+.skeleton {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--card2), var(--line), var(--card2));
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.note {
+  padding: 18px 20px;
+}
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+@media (min-width: 901px) {
+  .grid .players {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 220px);
+  }
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .gamesHeader {
+    top: 0;
+  }
+  .cell {
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selected {
+    transition: none;
+  }
+}
+
+.pills {
+  display: none;
+}
+/* Phones */
+@media (max-width: 600px) {
+  .grid > .players {
+    display: none;
+  }
+  .grid > .players:empty {
+    display: none;
+  }
+  .pills {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin: 0 calc(-1 * max(3vw, 14px));
+    padding: 0 max(3vw, 14px) 2px;
+  }
+  .pills::-webkit-scrollbar {
+    display: none;
+  }
+  .pill {
+    flex: none;
+    scroll-snap-align: start;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px 0 6px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 14px;
+  }
+  .pill[aria-pressed='true'] {
+    background: var(--card2);
+    border-color: var(--mute);
+  }
+  .pillName {
+    font-weight: 600;
+  }
+  .pillScore {
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+  .tools {
+    width: 100%;
+  }
+  .tools .search {
+    width: 100%;
+    font-size: 16px;
+    min-height: 44px;
+  }
+}

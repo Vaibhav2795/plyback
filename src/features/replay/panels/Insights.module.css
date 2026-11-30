@@ -1,0 +1,156 @@
+.card {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  min-height: 230px;
+}
+.head {
+  padding: 10px 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  background: var(--card2);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.eval {
+  margin-left: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+.body {
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+}
+.card p {
+  margin: 0;
+}
+.card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.card li {
+  position: relative;
+  padding-left: 16px;
+  margin: 4px 0;
+}
+.card li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mute);
+}
+.card .bad li::before {
+  background: var(--blunder);
+}
+.card p.section {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.better {
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.better h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card .better li::before {
+  background: var(--best);
+}
+.line {
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.chances {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.track {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--card2);
+  position: relative;
+  overflow: hidden;
+  min-width: 60px;
+}
+.track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+.message {
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--card2);
+  font-weight: 600;
+}
+.message.ok {
+  color: var(--W);
+}
+.message.no {
+  color: var(--L);
+}
+.steps {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.step {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.step[aria-current='step'] {
+  background: var(--acc);
+  color: var(--accInk);
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+.chips span {
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 9px;
+  background: var(--card);
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .step {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,65 @@
+.root {
+  position: relative;
+  display: flex;
+}
+.trigger {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mute);
+  font-size: 18px;
+  line-height: 1;
+}
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  color: var(--ink);
+  background: var(--card2);
+}
+.list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 35;
+  display: grid;
+  min-width: 200px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
+}
+.item {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+.item:hover:not(:disabled),
+.item:focus-visible {
+  background: var(--card2);
+  outline: none;
+}
+.item:disabled {
+  color: var(--mute);
+}
+.danger {
+  color: var(--L);
+}
+@media (max-width: 600px) {
+  .trigger {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .item {
+    min-height: 44px;
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,14 @@
+.chip {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #fff;
+  vertical-align: 0;
+}
+.black {
+  background: #18181b;
+  border-color: var(--mute);
+}

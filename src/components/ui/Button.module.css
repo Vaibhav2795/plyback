@@ -1,0 +1,63 @@
+.button {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-weight: 600;
+  font-size: 14px;
+}
+.button:hover {
+  border-color: var(--mute);
+}
+.primary {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--accInk);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.button.compact {
+  min-height: 36px;
+  font-size: 13px;
+}
+.button.small {
+  min-height: 34px;
+  font-size: 13px;
+}
+.button.mini {
+  min-height: 32px;
+  font-size: 13px;
+}
+.button.tiny {
+  min-height: 30px;
+  font-size: 12px;
+}
+.textButton {
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 13px;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+.textButton:hover {
+  color: var(--ink);
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .textButton {
+    min-height: 44px;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  /* A floor for touch, above the compact sizes that some screens set. */
+  .button {
+    min-height: 44px !important;
+  }
+}

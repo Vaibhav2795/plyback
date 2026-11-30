@@ -1,0 +1,21 @@
+.footer {
+  padding: 30px 0;
+  font-size: 12px;
+  color: var(--mute);
+  text-align: center;
+}
+.clear {
+  margin: 0 0 8px;
+}
+.clear:empty {
+  display: none;
+}
+.source {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.source:hover {
+  color: var(--ink);
+}

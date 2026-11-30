@@ -1,0 +1,73 @@
+.dropdown {
+  position: relative;
+  display: flex;
+}
+.button {
+  composes: field from './Field.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 122px;
+  min-height: 38px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.button i {
+  width: 6px;
+  height: 6px;
+  border: solid var(--mute);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  flex: none;
+}
+.button[aria-expanded='true'] i {
+  transform: translateY(1px) rotate(225deg);
+}
+.button:focus {
+  outline: none;
+}
+.button:focus-visible {
+  outline: none;
+  border-color: var(--mute);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  min-width: 100%;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: linear-gradient(var(--card), var(--card)), var(--bg);
+}
+.menu:focus,
+.menu:focus-visible {
+  outline: none;
+}
+.menu li {
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--mute);
+}
+.menu li.active {
+  background: var(--card2);
+  color: var(--ink);
+}
+.menu li[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .button {
+    min-width: 108px;
+  }
+}

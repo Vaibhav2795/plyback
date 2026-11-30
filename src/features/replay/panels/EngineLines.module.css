@@ -1,0 +1,101 @@
+.engine {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 250px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--card2);
+  font-size: 13px;
+  color: var(--mute);
+}
+.head b {
+  color: var(--ink);
+}
+.toggle {
+  margin-left: auto;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 700;
+}
+.line {
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.note {
+  composes: line;
+  color: var(--mute);
+}
+.top {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.score {
+  display: inline-block;
+  min-width: 52px;
+  text-align: center;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-weight: 800;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.white {
+  background: #f3f3f3;
+  color: #222;
+}
+.black {
+  background: #403d39;
+  color: #f3f3f3;
+}
+.move {
+  font-weight: 800;
+}
+.rest {
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.why {
+  margin: 6px 0 0 60px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.why li {
+  position: relative;
+  padding-left: 14px;
+  margin: 3px 0;
+}
+.why li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mute);
+}
+@media (max-width: 600px) {
+  .why {
+    margin-left: 0;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .toggle {
+    min-height: 44px;
+  }
+}

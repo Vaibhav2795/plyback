@@ -1,0 +1,12 @@
+.next
+out
+node_modules
+public
+coverage
+playwright-report
+test-results
+package-lock.json
+tests/fixtures/*.json
+next-env.d.ts
+src/styles/pieces.css
+LICENSE

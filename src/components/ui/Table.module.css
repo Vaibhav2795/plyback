@@ -1,0 +1,152 @@
+.scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.table th {
+  font-weight: 500;
+  color: var(--mute);
+  font-size: 12.5px;
+  text-align: left;
+  padding: 0 10px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.table tr:last-child td {
+  border-bottom: 0;
+}
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+.table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.table .score {
+  width: 120px;
+}
+.table .score b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: block;
+  margin-bottom: 5px;
+}
+.sub {
+  display: block;
+  font-size: 11.5px;
+  color: var(--mute);
+}
+/* Inside a card with no padding, the table supplies it. */
+.flush th {
+  padding-top: 14px;
+}
+.table.flush th:first-child,
+.table.flush td:first-child {
+  padding-left: 20px;
+}
+.table.flush th:last-child,
+.table.flush td:last-child {
+  padding-right: 20px;
+}
+.clickable {
+  cursor: pointer;
+}
+.clickable:hover td {
+  background: var(--card2);
+}
+.disabled {
+  opacity: 0.6;
+}
+.opening {
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.name {
+  overflow-wrap: anywhere;
+}
+.mobileOnly {
+  composes: sub;
+  display: none;
+}
+.mobileInline {
+  display: none;
+}
+.go {
+  font-size: 13px;
+  color: var(--mute);
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.clickable:hover .go {
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  .table .hideMedium {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .table .hideNarrow {
+    display: none;
+  }
+  .mobileOnly {
+    display: block;
+  }
+  .table .score {
+    width: 76px;
+    white-space: nowrap;
+  }
+  .table .score b {
+    margin-bottom: 6px;
+  }
+  .table .name {
+    font-weight: 500;
+  }
+  .mobileOnly {
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .table.flush th:first-child,
+  .table.flush td:first-child {
+    padding-left: 14px;
+  }
+  .table.flush th:last-child,
+  .table.flush td:last-child {
+    padding-right: 14px;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .table td {
+    height: 44px;
+  }
+  .sub {
+    font-size: 12px;
+  }
+  .mobileInline {
+    display: inline;
+  }
+}

@@ -1,0 +1,31 @@
+.small {
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.mute {
+  color: var(--mute);
+}
+.up {
+  color: var(--W);
+}
+.down {
+  color: var(--L);
+}
+.error {
+  color: var(--L);
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* Read by screen readers, not shown. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

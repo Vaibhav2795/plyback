@@ -1,0 +1,145 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 10px max(3vw, 14px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.logo {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  color: var(--ink);
+}
+.logo b {
+  font-weight: 800;
+  color: var(--mute);
+}
+.logo::after {
+  content: '.';
+  color: transparent;
+  background: linear-gradient(135deg, #818cf8, #2dd4bf);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.nav {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.nav a,
+.nav button {
+  font-size: 13.5px;
+  color: var(--mute);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: none;
+}
+.nav a:hover,
+.nav button:hover {
+  color: var(--ink);
+}
+.nav a[aria-current='page'] {
+  color: var(--ink);
+  background: var(--card2);
+}
+.phone {
+  display: none;
+}
+.search {
+  display: contents;
+}
+.menu {
+  display: grid;
+  gap: 2px;
+  margin: 0 -8px;
+}
+.menu button,
+.menu a {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+.menu button:active,
+.menu a:active {
+  background: var(--card2);
+}
+.menu svg {
+  flex: none;
+  color: var(--mute);
+}
+@media (max-width: 600px) {
+  /* One row, 56px tall, clear of the notch, still sticky and blurred. */
+  .bar {
+    padding-top: env(safe-area-inset-top);
+  }
+  .inner {
+    min-height: 56px;
+    padding-block: 0;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .nav,
+  .search {
+    display: none;
+  }
+  .phone {
+    display: flex;
+    margin-left: auto;
+    margin-right: -10px;
+  }
+  .phone button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .brand {
+    min-height: 44px;
+  }
+}

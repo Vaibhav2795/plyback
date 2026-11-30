@@ -1,0 +1,66 @@
+{
+  "name": "plyback",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free chess game review in your browser: engine-rated moves, plain-English coaching and deep stats for any Chess.com or Lichess player.",
+  "homepage": "https://plyback.xyz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vaibhav2795/plyback.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Vaibhav2795/plyback/issues"
+  },
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "chess",
+    "chess-analysis",
+    "stockfish",
+    "game-review",
+    "chess.com",
+    "lichess",
+    "nextjs",
+    "typescript",
+    "pwa"
+  ],
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "postinstall": "node scripts/copy-engine.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "chess.js": "0.10.3",
+    "lucide-react": "^1.84.0",
+    "lz-string": "^1.5.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stockfish": "19.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.6.0",
+    "vitest": "^3.2.7"
+  }
+}

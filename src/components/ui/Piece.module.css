@@ -1,0 +1,6 @@
+.piece {
+  position: absolute;
+  inset: 0;
+  background-size: 100%;
+  z-index: 1;
+}

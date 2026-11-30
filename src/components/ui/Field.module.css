@@ -1,0 +1,15 @@
+.field {
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 0 12px;
+  font-size: 16px;
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .field {
+    min-height: 44px;
+  }
+}

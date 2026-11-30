@@ -1,0 +1,58 @@
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 8em) minmax(0, 1fr);
+  gap: 8px 14px;
+  font-size: 14px;
+  margin: 0;
+}
+.list dt {
+  color: var(--mute);
+}
+.list dd {
+  margin: 0;
+  font-weight: 600;
+}
+.chart {
+  position: relative;
+  min-height: 150px;
+}
+.chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.section {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+  margin: 0 0 6px;
+}
+.section span {
+  font-weight: 500;
+}
+.pgnHeader {
+  composes: header from '../../../components/ui/Card.module.css';
+  margin-bottom: 6px;
+}
+.pgnHeader .section {
+  margin: 0;
+}
+.pgn {
+  width: 100%;
+  min-height: 120px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--ink);
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+  padding: 10px;
+  resize: vertical;
+}
+.open {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}

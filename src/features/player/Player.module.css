@@ -1,0 +1,216 @@
+.main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 max(3vw, 14px);
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.status:not(:empty) {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 14px;
+  background: var(--card);
+}
+.status.error {
+  color: var(--L);
+}
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 0 4px;
+}
+.profile h2 {
+  font-size: 18px;
+}
+.profile .small {
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.chessTitle {
+  border: 1px solid var(--line);
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-right: 6px;
+  vertical-align: 2px;
+  font-weight: 700;
+}
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+  color: var(--mute);
+}
+.badge.closed {
+  color: var(--L);
+  border-color: color-mix(in srgb, var(--L) 40%, transparent);
+}
+.bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin: 12px 0 20px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs button {
+  border: 0;
+  background: none;
+  margin-right: 16px;
+  font-weight: 500;
+  font-size: 13.5px;
+  padding: 11px 2px;
+  color: var(--mute);
+  border-bottom: 2px solid transparent;
+  flex: none;
+}
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.count {
+  font-size: 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 6px;
+  margin-left: 6px;
+  color: var(--mute);
+}
+.replayTab {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  margin-right: 16px;
+  border-bottom: 2px solid transparent;
+}
+.replayTab:has(button[aria-selected='true']) {
+  border-bottom-color: var(--ink);
+}
+.tabs .replayTab button[role='tab'] {
+  margin: 0;
+  border-bottom: 0;
+  padding-bottom: 13px;
+}
+.replayLabel {
+  display: block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tabs .replayTab .close {
+  margin: 0;
+  border: 0;
+  padding: 0 2px 2px 8px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--mute);
+}
+.tabs .replayTab .close:hover {
+  color: var(--ink);
+}
+.periodLoading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--mute);
+  margin: -6px 0 14px;
+}
+.track {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--card2);
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ink);
+  transition: width 0.3s;
+}
+.busy {
+  opacity: 0.35;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+@media (max-width: 600px) {
+  .tabs button {
+    margin-right: 10px;
+    font-size: 12.5px;
+  }
+  .count {
+    display: none;
+  }
+  .replayTab {
+    margin-right: 10px;
+  }
+  .replayLabel {
+    max-width: 128px;
+  }
+  .bar .period {
+    flex-basis: 100%;
+    gap: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .bar .period button {
+    padding: 6px 2px;
+    font-size: 12.5px;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  /* The tab row stays under the header, full width, and snaps as it scrolls. */
+  .bar {
+    position: sticky;
+    top: calc(56px + env(safe-area-inset-top));
+    z-index: 10;
+    margin: 8px calc(-1 * max(3vw, 14px)) 16px;
+    padding: 0 max(3vw, 14px);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .tabs {
+    scroll-snap-type: x proximity;
+  }
+  .tabs button,
+  .replayTab {
+    scroll-snap-align: start;
+  }
+  .tabs button {
+    min-height: 44px;
+  }
+  .tabs .replayTab .close {
+    min-width: 44px;
+    padding: 0 8px 2px;
+  }
+  .bar .period button {
+    min-height: 44px;
+    padding: 0 2px;
+  }
+}

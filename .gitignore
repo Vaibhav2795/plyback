@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Stockfish engine, copied from node_modules by `npm install` (scripts/copy-engine.mjs)
+public/engine/
+
+# Environment files: keep secrets and local settings out of git
+.env*
+!.env.example
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Deployment and tooling
+.vercel/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

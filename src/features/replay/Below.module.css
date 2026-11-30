@@ -1,0 +1,68 @@
+.graph {
+  position: relative;
+  min-height: 230px;
+  cursor: crosshair;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.graph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.moves {
+  display: grid;
+  grid-template-columns: 2.8em 1fr 1fr;
+  align-content: start;
+  font-size: 14px;
+  border-radius: 10px;
+  background: var(--card2);
+  max-height: 236px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.moves::-webkit-scrollbar {
+  display: none;
+}
+.number {
+  color: var(--mute);
+  padding: 6px 8px;
+}
+.moves button {
+  min-height: 32px;
+  border: 0;
+  border-radius: 6px;
+  text-align: left;
+  font-weight: 600;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0 8px;
+  background: none;
+  margin: 1px;
+}
+.moves button[aria-current='step'] {
+  background: var(--acc);
+  color: var(--accInk);
+}
+.symbol {
+  font-weight: 800;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .moves button {
+    min-height: 44px;
+  }
+  .moves {
+    max-height: 280px;
+  }
+}

@@ -1,0 +1,86 @@
+.footer {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--mute);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.footer:hover {
+  color: var(--ink);
+}
+/* A Menu sheet row, like its neighbours. */
+.menu {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px 0 46px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.menu:active {
+  background: var(--card2);
+}
+.confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.menuConfirm {
+  min-height: 52px;
+  padding: 0 12px 0 46px;
+  font-size: 15px;
+}
+.danger,
+.cancel {
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--L);
+}
+.cancel {
+  color: var(--mute);
+  font-weight: 500;
+}
+@media (max-width: 600px) {
+  .danger,
+  .cancel {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  /* Phones have the Menu item; the footer one is for larger screens. */
+  .footer,
+  .footerConfirm {
+    display: none;
+  }
+}
+/* Inside the Menu sheet, its row styles would otherwise turn these into full rows. */
+.menuConfirm .danger,
+.menuConfirm .cancel {
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.menuConfirm .danger {
+  color: var(--L);
+  font-weight: 600;
+}
+.menuConfirm .cancel {
+  color: var(--mute);
+}
+.menuConfirm {
+  flex-wrap: nowrap;
+  gap: 4px;
+}

@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in Plyback doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report this. Please check the open issues first, in case it's already known.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Search for a player…
+        2. Open the Games tab…
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Screenshots and any error from the browser console help a lot.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: e.g. Chrome 140 on Windows 11, Safari on iPhone 15 (iOS 19), installed app on Android
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Username or game link (if public)
+      description: A public Chess.com or Lichess username or game link that shows the problem. Leave empty if you'd rather not share one.
+      placeholder: e.g. https://lichess.org/AbCd1234

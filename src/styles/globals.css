@@ -1,0 +1,107 @@
+/* Minimal analytics dashboard: monochrome chrome, hairline borders, no icons.
+   Colour is used only for results and move verdicts. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fafafa, #09090b);
+  --card: light-dark(rgba(255, 255, 255, 0.78), rgba(17, 17, 20, 0.74));
+  --card2: light-dark(#f4f4f5, #18181b);
+  --ink: light-dark(#09090b, #fafafa);
+  --mute: light-dark(#71717a, #a1a1aa);
+  --line: light-dark(#e4e4e7, #27272a);
+  --acc: light-dark(#18181b, #fafafa);
+  --accInk: light-dark(#ffffff, #09090b);
+  --sqL: #dee3e6;
+  --sqD: #8ca2ad;
+  --W: light-dark(#15803d, #4ade80);
+  --D: #a1a1aa;
+  --L: light-dark(#dc2626, #f87171);
+  --book: #a0815a;
+  --best: #16a34a;
+  --excellent: #3fae5a;
+  --good: #86a83a;
+  --inaccuracy: #e0a810;
+  --mistake: #ef7a1a;
+  --blunder: #e0362c;
+  --forced: #7b8794;
+  --r: 12px;
+  --g1: light-dark(rgba(99, 102, 241, 0.22), rgba(99, 102, 241, 0.24));
+  --g2: light-dark(rgba(20, 184, 166, 0.18), rgba(20, 184, 166, 0.13));
+  --g3: light-dark(rgba(236, 72, 153, 0.13), rgba(168, 85, 247, 0.14));
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--ink);
+  font:
+    14px/1.5 'Inter Variable',
+    Inter,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  overflow-x: clip;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -2;
+  pointer-events: none;
+  filter: blur(20px);
+  background:
+    radial-gradient(38% 42% at 78% 18%, var(--g1), transparent 70%), radial-gradient(34% 38% at 92% 72%, var(--g3), transparent 70%),
+    radial-gradient(40% 40% at 18% 88%, var(--g2), transparent 70%), radial-gradient(30% 30% at 55% 50%, var(--g3), transparent 75%);
+  animation: drift 28s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-3%, 2%, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(2%, -2%, 0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}

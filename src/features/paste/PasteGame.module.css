@@ -1,0 +1,26 @@
+.pgn {
+  width: 100%;
+  min-height: 180px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--ink);
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+  padding: 10px;
+  resize: vertical;
+}
+.help {
+  margin: 0;
+}
+.error {
+  color: var(--L);
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
