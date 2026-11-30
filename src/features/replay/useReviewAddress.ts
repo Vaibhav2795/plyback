@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 import { showToast } from '@/features/shell/undoStore';
-import { isReviewAddress, reviewUrl } from '@/lib/share/reviewLinks';
+import { track } from '@/lib/analytics';
+import { isReviewAddress, reviewTarget, reviewUrl } from '@/lib/share/reviewLinks';
 import { SITE_URL } from '@/lib/site';
 import type { OpenGame } from '@/state/GameSession';
 
@@ -26,6 +27,11 @@ export function useMoveInAddress(open: OpenGame | null, ply: number) {
 
 /** Copies this review's address at the current move, on the canonical domain. */
 export async function copyReviewLink(open: OpenGame, ply: number) {
+  if (!reviewTarget(open.record)) {
+    track('review-link-invalid');
+    showToast({ message: "This game can't be shared as a link.", duration: 3000 });
+    return;
+  }
   const link = `${SITE_URL}${reviewUrl(open.record, ply)}`;
   try {
     await navigator.clipboard.writeText(link);

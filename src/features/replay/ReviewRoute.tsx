@@ -5,6 +5,7 @@
 // saved reviews, or is fetched, and opens at ?m.
 import { useEffect, useRef, useState } from 'react';
 import { HomeScreen } from '@/features/home/HomeScreen';
+import { GameNotFound } from '@/features/notFound/GameNotFound';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
 import { capitalize } from '@/lib/format';
 import type { SharedGame } from '@/lib/share/links';
@@ -32,22 +33,23 @@ function perspective(game: SourceGame, target: ReviewTarget, side: Colour | null
   return game.white.username;
 }
 
-/** `side` is null when the address doesn't say (?side=w|b). */
-export function ReviewRoute({ target, side, ply }: { target: ReviewTarget | null; side: Colour | null; ply: number }) {
+/** The player a link names, for "See their games" when the game can't be found. */
+function linkedPlayer(target: ReviewTarget) {
+  return target.kind === 'chesscom' ? { name: target.user, path: `/player/${encodeURIComponent(target.user)}` } : null;
+}
+
+/** `side` is null when the address doesn't say (?side=w|b). Malformed links 404 on the server. */
+export function ReviewRoute({ target, side, ply }: { target: ReviewTarget; side: Colour | null; ply: number }) {
   const { open, openStandalone } = useGameSession();
   const [state, setState] = useState({ opening: false, error: '' });
-  const showing = !!open && !!target && sameTarget(reviewTarget(open.record), target);
+  const showing = !!open && sameTarget(reviewTarget(open.record), target);
   const latest = useRef({ open, openStandalone });
   useEffect(() => {
     latest.current = { open, openStandalone };
   });
-  const key = target ? targetPath(target) : '';
+  const key = targetPath(target);
 
   useEffect(() => {
-    if (!target) {
-      queueMicrotask(() => setState({ opening: false, error: "That review link isn't complete. Ask for it again." }));
-      return;
-    }
     const { open: current, openStandalone: show } = latest.current;
     if (current && sameTarget(reviewTarget(current.record), target)) return;
     // Reviewed on this device before: open the saved copy, with its analysis, at once.
@@ -67,13 +69,19 @@ export function ReviewRoute({ target, side, ply }: { target: ReviewTarget | null
         setState({ opening: false, error: '' });
       })
       .catch((error: Error) => {
-        const reason = error.message === 'notfound' ? 'it is no longer available' : error.message.replace(/\.$/, '');
-        if (wanted) setState({ opening: false, error: `Couldn't open that review: ${reason}.` });
+        // The page says so itself (and records it); the reason only when it isn't simply missing.
+        const reason = error.message === 'notfound' ? '' : `${error.message.replace(/\.$/, '')}.`;
+        if (wanted) setState({ opening: false, error: reason || 'notfound' });
       });
     return () => {
       wanted = false;
     };
   }, [key, side, ply]); // eslint-disable-line react-hooks/exhaustive-deps -- once per address
 
-  return showing && !state.opening ? <PlayerDashboard /> : <HomeScreen opening={state.opening} error={state.error} />;
+  if (showing && !state.opening) return <PlayerDashboard />;
+  if (state.error) {
+    const player = linkedPlayer(target);
+    return <GameNotFound playerName={player?.name} playerPath={player?.path} reason={state.error === 'notfound' ? undefined : state.error} />;
+  }
+  return <HomeScreen opening={state.opening} />;
 }

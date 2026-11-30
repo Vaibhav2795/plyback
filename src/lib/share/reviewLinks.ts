@@ -13,17 +13,43 @@ export const MAX_LINK_LENGTH = 2000;
 export type ReviewTarget =
   { kind: 'chesscom'; user: string; year: number; month: number; id: string } | { kind: 'lichess'; id: string } | { kind: 'pgn'; pgn: string };
 
-/** Where a game can be found again. */
-export function reviewTarget(record: GameRecord): ReviewTarget {
+/**
+ * A Chess.com game id from any of its address formats: /game/live/{id}, /game/daily/{id},
+ * /game/{id}, the older /live/game/{id} and /daily/game/{id}, and /analysis/game/live/{id}.
+ */
+export function chesscomGameId(url: string): string | null {
+  return url.match(/chess\.com\/(?:analysis\/)?(?:game\/(?:live\/|daily\/)?|live\/game\/|daily\/game\/)(\d+)/)?.[1] ?? null;
+}
+
+/** In development, says why a game could not get its proper link (the caller falls back safely). */
+function reportIncomplete(record: GameRecord, missing: string) {
+  if (process.env.NODE_ENV !== 'production') console.error(`[plyback] Can't build a Chess.com review link for ${record.url}: missing ${missing}.`);
+}
+
+/**
+ * Where a game can be found again, or null when it can't be addressed at all. Never partial: a
+ * Chess.com game missing its player or end date is addressed by its PGN instead.
+ */
+export function reviewTarget(record: GameRecord): ReviewTarget | null {
   const lichess = record.url.match(/lichess\.org\/([A-Za-z0-9]{8})/);
   if (lichess && !record.imported) return { kind: 'lichess', id: lichess[1] };
-  const chesscom = record.url.match(/chess\.com\/game\/(?:live|daily)\/(\d+)/);
-  if (chesscom && !record.imported) {
+  const id = chesscomGameId(record.url);
+  if (id && !record.imported) {
     // Chess.com files games by the month they ended, in UTC.
     const ended = new Date(record.endedAt);
-    return { kind: 'chesscom', user: record.username.toLowerCase(), year: ended.getUTCFullYear(), month: ended.getUTCMonth() + 1, id: chesscom[1] };
+    const user = (record.username ?? '').trim().toLowerCase();
+    if (!user) reportIncomplete(record, 'the player');
+    else if (!Number.isFinite(ended.getTime()) || ended.getUTCFullYear() < 2000) reportIncomplete(record, 'the date');
+    else return { kind: 'chesscom', user, year: ended.getUTCFullYear(), month: ended.getUTCMonth() + 1, id };
   }
-  return { kind: 'pgn', pgn: compactPgn(record.source.pgn) };
+  return record.source.pgn?.trim() ? { kind: 'pgn', pgn: compactPgn(record.source.pgn) } : null;
+}
+
+/** Where to go instead when a game has no review link: its player's page, or home. */
+export function fallbackPath(record: GameRecord): string {
+  const user = (record.username ?? '').trim();
+  if (!user) return '/';
+  return `/${record.source.site === 'lichess' || /lichess\.org/.test(record.url) ? 'lichess' : 'player'}/${encodeURIComponent(user)}`;
 }
 
 /** The path and own query of a target, without the summary. */
@@ -38,7 +64,10 @@ export function targetPath(target: ReviewTarget): string {
  * data (names, ratings, result, final position…), so its preview image renders without fetching.
  */
 export function reviewLink(record: GameRecord, summary: ReviewSummary | null, origin: string, fen: string) {
-  const path = targetPath(reviewTarget(record));
+  const target = reviewTarget(record);
+  // No review link for this game: the player's page instead, and the caller says so.
+  if (!target) return { url: `${origin}${fallbackPath(record)}`, tooLong: false, fallback: true };
+  const path = targetPath(target);
   const [pathname, own = ''] = path.split('?');
   const query = new URLSearchParams(own);
   // Whose side the board is seen from, when it is Black.
@@ -48,7 +77,7 @@ export function reviewLink(record: GameRecord, summary: ReviewSummary | null, or
   // Commas are fine in a query and keep "w=0,1,3" readable.
   const search = query.toString().replace(/%2C/gi, ',');
   const url = `${origin}${pathname}${search ? `?${search}` : ''}`;
-  return { url, tooLong: url.length > MAX_LINK_LENGTH };
+  return { url, tooLong: url.length > MAX_LINK_LENGTH, fallback: false };
 }
 
 type Query = Record<string, string | string[] | undefined>;
@@ -129,7 +158,9 @@ export function readImageTarget(query: Query): ReviewTarget | null {
 
 /** The address of a review at a move: /r/c/hikaru/2026/11/123?side=b&m=24. */
 export function reviewUrl(record: GameRecord, ply = 0): string {
-  const [pathname, own = ''] = targetPath(reviewTarget(record)).split('?');
+  const target = reviewTarget(record);
+  if (!target) return fallbackPath(record);
+  const [pathname, own = ''] = targetPath(target).split('?');
   const query = new URLSearchParams(own);
   if (record.colour === 'black') query.set('side', 'b');
   if (ply > 0) query.set('m', String(ply));
@@ -145,6 +176,8 @@ export function plyFromQuery(query: Query): number {
 
 /** Whether an address (path and query) is this review's, whatever the move (and, if asked, side). */
 export function isReviewAddress(record: GameRecord, pathname: string, search: string, { ignoreSide = false } = {}): boolean {
+  // A game without a review link has no address of its own (reviewUrl gives its player's page).
+  if (!reviewTarget(record)) return false;
   const strip = (url: string) => {
     const [path, query = ''] = url.split('?');
     const params = new URLSearchParams(query);
@@ -156,8 +189,9 @@ export function isReviewAddress(record: GameRecord, pathname: string, search: st
   return strip(reviewUrl(record)) === strip(`${pathname}${search.startsWith('?') || !search ? search : `?${search}`}`);
 }
 
-/** Whether two targets name the same game. */
-export function sameTarget(a: ReviewTarget, b: ReviewTarget): boolean {
+/** Whether two targets name the same game (never, when either is missing). */
+export function sameTarget(a: ReviewTarget | null, b: ReviewTarget | null): boolean {
+  if (!a || !b) return false;
   if (a.kind === 'chesscom' && b.kind === 'chesscom') return a.id === b.id;
   if (a.kind === 'lichess' && b.kind === 'lichess') return a.id === b.id;
   if (a.kind === 'pgn' && b.kind === 'pgn') return compactPgn(a.pgn) === compactPgn(b.pgn);

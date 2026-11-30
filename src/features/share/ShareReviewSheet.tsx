@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { useSheet } from '@/components/ui/overlays';
 import { Sheet } from '@/components/ui/Sheet';
 import text from '@/components/ui/text.module.css';
+import { track } from '@/lib/analytics';
 import { CARD_H, CARD_W } from '@/lib/share/reviewCard';
 import { drawReviewCard } from './drawReviewCard';
 import { cardFor, downloadPgn, linkFor, saveImage, shareLink } from './reviewActions';
@@ -16,6 +17,10 @@ function ShareBody() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState('');
   const [link] = useState(() => (review ? linkFor(review) : null));
+  // A game without a proper review link (see reviewTarget): count it once per opening.
+  useEffect(() => {
+    if (link?.fallback) track('review-link-invalid');
+  }, [link]);
   useEffect(() => {
     if (review && canvas.current) drawReviewCard(canvas.current, cardFor(review));
   }, [review]);
@@ -29,7 +34,7 @@ function ShareBody() {
       <div className={styles.actions}>
         <Button
           variant="primary"
-          disabled={link.tooLong}
+          disabled={link.tooLong || link.fallback}
           onClick={async () => {
             const outcome = await shareLink(review);
             setStatus(outcome === 'copied' ? 'Link copied ✓' : outcome === 'failed' ? "Couldn't share the link. Try Save image instead." : '');
@@ -55,6 +60,7 @@ function ShareBody() {
         </Button>
       </div>
       {link.tooLong && <p className={text.small}>This game is too long to fit in a link. Share the image or the PGN instead.</p>}
+      {link.fallback && <p className={text.small}>This game can&apos;t be shared as a link. Share the image or the PGN instead.</p>}
       <p className={text.small} role="status">
         {status}
       </p>

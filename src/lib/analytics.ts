@@ -30,6 +30,7 @@ export type AnalyticsEvent =
   | 'review-shared-image'
   | 'review-exported-pgn'
   | 'review-reanalysed'
+  | 'review-link-invalid'
   | 'install'
   | 'install-drawer-shown'
   | 'install-accepted'

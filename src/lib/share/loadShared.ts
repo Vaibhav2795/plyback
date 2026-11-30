@@ -14,7 +14,8 @@ async function findChesscomGame(shared: Extract<SharedGame, { kind: 'chesscom' }
     const found = games.find((g) => g.url.endsWith(`/${shared.id}`));
     if (found) return found;
   }
-  throw new Error('That game is no longer available.');
+  // Callers word it: "couldn't be found".
+  throw new Error('notfound');
 }
 
 /** Fetches or decodes the linked game. Throws a readable error. */

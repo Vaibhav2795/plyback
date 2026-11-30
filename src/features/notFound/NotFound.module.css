@@ -1,0 +1,44 @@
+.page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 72px max(3vw, 14px) 96px;
+}
+.page h1 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.page p {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 20px;
+  font-size: 14px;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.links a:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 600px) {
+  .page {
+    padding-top: 40px;
+  }
+  .page h1 {
+    font-size: 24px;
+  }
+}

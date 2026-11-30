@@ -2,9 +2,10 @@
 // (no fetching), so crawlers get complete meta tags straight away.
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import { notFound } from 'next/navigation';
 import { reviewImagePath, type ReviewTarget } from '@/lib/share/reviewLinks';
 import { cardFromQuery, reviewCardData, type ReviewCardData } from '@/lib/share/reviewCard';
-import { fetchReviewGame, isPreviewCrawler } from '@/lib/share/serverGame';
+import { fetchReviewGame, isPreviewCrawler, reviewGameMissing } from '@/lib/share/serverGame';
 import { readSummary } from '@/lib/share/reviewSummary';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 
@@ -63,4 +64,15 @@ export async function reviewMetadata(target: ReviewTarget | null, query: Query, 
     openGraph: { title, description, url, siteName: SITE_NAME, type: 'website', images: [image] },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
+}
+
+/**
+ * A real 404 for a review link that can't be read, and, for crawlers (which can't run the page),
+ * for a game that doesn't exist. People get the page, which says so itself if the game is gone.
+ */
+export async function requireReview(target: ReviewTarget | null): Promise<ReviewTarget> {
+  if (!target) notFound();
+  const agent = (await headers()).get('user-agent') ?? '';
+  if (isPreviewCrawler(agent) && (await reviewGameMissing(target))) notFound();
+  return target;
 }

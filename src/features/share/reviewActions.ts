@@ -38,7 +38,11 @@ const title = (review: Review) => `${review.record.source.white.username} vs ${r
 export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';
 
 export async function shareLink(review: Review): Promise<ShareOutcome> {
-  const { url } = linkFor(review);
+  const { url, fallback } = linkFor(review);
+  if (fallback) {
+    track('review-link-invalid');
+    return 'failed';
+  }
   track('review-shared-link');
   if (prefersShareSheet()) {
     try {

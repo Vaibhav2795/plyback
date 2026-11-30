@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ReviewRoute } from '@/features/replay/ReviewRoute';
-import { reviewMetadata, type Query } from '@/features/share/reviewPage';
+import { requireReview, reviewMetadata, type Query } from '@/features/share/reviewPage';
 import { plyFromQuery, readTarget } from '@/lib/share/reviewLinks';
 
 interface Props {
@@ -21,5 +21,5 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function ChesscomReview(props: Props) {
   const { target: t, query } = await target(props);
-  return <ReviewRoute target={t} side={query.side === 'b' ? 'black' : query.side === 'w' ? 'white' : null} ply={plyFromQuery(query)} />;
+  return <ReviewRoute target={await requireReview(t)} side={query.side === 'b' ? 'black' : query.side === 'w' ? 'white' : null} ply={plyFromQuery(query)} />;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ReviewRoute } from '@/features/replay/ReviewRoute';
-import { reviewMetadata, type Query } from '@/features/share/reviewPage';
+import { requireReview, reviewMetadata, type Query } from '@/features/share/reviewPage';
 import { plyFromQuery, readTarget } from '@/lib/share/reviewLinks';
 
 interface Props {
@@ -15,6 +15,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function PastedReview({ searchParams }: Props) {
   const query = await searchParams;
   return (
-    <ReviewRoute target={readTarget('p', [], query)} side={query.side === 'b' ? 'black' : query.side === 'w' ? 'white' : null} ply={plyFromQuery(query)} />
+    <ReviewRoute
+      target={await requireReview(readTarget('p', [], query))}
+      side={query.side === 'b' ? 'black' : query.side === 'w' ? 'white' : null}
+      ply={plyFromQuery(query)}
+    />
   );
 }

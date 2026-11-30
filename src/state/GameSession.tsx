@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { capitalize, longDate } from '@/lib/format';
 import type { GameRecord } from '@/types';
-import { isReviewAddress, reviewUrl } from '@/lib/share/reviewLinks';
+import { isReviewAddress, reviewTarget, reviewUrl } from '@/lib/share/reviewLinks';
 import { playerPath, sectionOf, useNavigate } from './navigation';
 import type { LoadedPlayer } from './playerTypes';
 
@@ -119,6 +119,8 @@ export function GameSessionProvider({ state, player, children }: { state: GameSt
    */
   const showAddress = useCallback(
     (record: GameRecord, ply = 0) => {
+      // No review link for this game (reviewTarget explains why in development): leave the address alone.
+      if (!reviewTarget(record)) return;
       const url = reviewUrl(record, ply);
       const { pathname: here } = latest.current;
       if (isReviewAddress(record, here, location.search, { ignoreSide: true })) {
