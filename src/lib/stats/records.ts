@@ -40,10 +40,13 @@ export const RESULT_LABELS: Record<Result, string> = { W: 'Won', L: 'Lost', D: '
 /** Whether the record belongs to the player whose profile is loaded. */
 export const isOwnGame = (record: GameRecord, user: string) => !!user && (record.username || '').toLowerCase() === user;
 
-/** "Draw", "You won" or "magnus lost". */
-export function resultSentence(record: GameRecord, user: string) {
+/**
+ * "Draw", "hikaru won" or "magnus lost". Always the player's name: the searched player is often
+ * someone else, so Plyback never assumes it is "you".
+ */
+export function resultSentence(record: GameRecord) {
   if (record.result === 'D') return 'Draw';
-  return `${isOwnGame(record, user) ? 'You' : record.username} ${record.result === 'W' ? 'won' : 'lost'}`;
+  return `${record.username} ${record.result === 'W' ? 'won' : 'lost'}`;
 }
 
 /** Which site a game address belongs to, if either. */

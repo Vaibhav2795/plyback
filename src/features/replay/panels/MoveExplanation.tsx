@@ -14,12 +14,12 @@ import { useReview } from '../ReviewProvider';
 import { BookBody, Chances, GoodBody, MistakeBody } from './MoveBodies';
 import { EvalPill, InsightCard } from './parts';
 
-function StartingPosition({ review, user }: { review: Review; user: string }) {
+function StartingPosition({ review }: { review: Review }) {
   const { record } = review;
   return (
     <InsightCard header="Starting position">
       <p>
-        <b>{record.opening}</b> · {capitalize(record.timeClass)} · {resultSentence(record, user)} by {endReasonLabel(record.endReason).toLowerCase()}.
+        <b>{record.opening}</b> · {capitalize(record.timeClass)} · {resultSentence(record)} by {endReasonLabel(record.endReason).toLowerCase()}.
       </p>
       <p className={text.small}>
         Step forward with › or the right arrow key. Each move gets a verdict, what went wrong, and what to play instead, with the reasons why.
@@ -67,10 +67,10 @@ function RatedMove({ review, index }: { review: Review; index: number }) {
 
 /** The verdict on the move that led to the current position. */
 export function MoveExplanation() {
-  const { review, board, user, analysis } = useReview();
+  const { review, board, analysis } = useReview();
   if (!review) return null;
   const index = board.ply - 1;
-  if (index < 0) return <StartingPosition review={review} user={user} />;
+  if (index < 0) return <StartingPosition review={review} />;
   if (!review.rated[index]) {
     return (
       <InsightCard header={`${moveNumber(index)} ${review.moves[index].san}`}>

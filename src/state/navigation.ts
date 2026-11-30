@@ -11,7 +11,8 @@ export type Section = 'home' | 'tops' | 'compare' | 'app' | 'replay';
 export function sectionOf(pathname: string): Section {
   if (pathname === '/top-players') return 'tops';
   if (pathname === '/compare') return 'compare';
-  if (pathname === '/replay') return 'replay';
+  // /replay is the older address of an open game; /r/… is its shareable one.
+  if (pathname === '/replay' || pathname.startsWith('/r/')) return 'replay';
   return /^\/(player|lichess)\//.test(pathname) ? 'app' : 'home';
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { ReviewOpener } from '@/features/share/ReviewOpener';
-import { openerAddress, reviewMetadata, type Query } from '@/features/share/reviewPage';
-import { readTarget } from '@/lib/share/reviewLinks';
+import { ReviewRoute } from '@/features/replay/ReviewRoute';
+import { reviewMetadata, type Query } from '@/features/share/reviewPage';
+import { plyFromQuery, readTarget } from '@/lib/share/reviewLinks';
 
 interface Props {
   searchParams: Promise<Query>;
@@ -9,10 +9,12 @@ interface Props {
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const query = await searchParams;
-  return reviewMetadata(readTarget('p', [], query), query);
+  return reviewMetadata(readTarget('p', [], query), query, '/r/p');
 }
 
 export default async function PastedReview({ searchParams }: Props) {
   const query = await searchParams;
-  return <ReviewOpener address={openerAddress(readTarget('p', [], query), query)} />;
+  return (
+    <ReviewRoute target={readTarget('p', [], query)} side={query.side === 'b' ? 'black' : query.side === 'w' ? 'white' : null} ply={plyFromQuery(query)} />
+  );
 }

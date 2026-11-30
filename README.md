@@ -66,12 +66,12 @@ npm run dev                  # http://localhost:3000
 
 All are optional. See [`.env.example`](.env.example).
 
-| Variable                        | What it does                                                                                     | Example                                           |
-| ------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`          | Your live address, for canonical links, the sitemap and share-link previews                      | `https://plyback.xyz`                             |
-| `NEXT_PUBLIC_KOFI`              | Ko-fi username for the floating "Buy me a coffee" button and the Support link. Empty hides them. | `plyback`                                         |
-| `NEXT_PUBLIC_GOATCOUNTER`       | GoatCounter count address. Empty disables analytics.                                             | `https://plyback.goatcounter.com/count`           |
-| `NEXT_PUBLIC_GOATCOUNTER_DEBUG` | `1` also counts from localhost in `npm run dev` (development builds only)                        | (empty)                                           |
+| Variable                        | What it does                                                                                     | Example                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`          | Your live address, for canonical links, the sitemap and share-link previews                      | `https://plyback.xyz`                    |
+| `NEXT_PUBLIC_KOFI`              | Ko-fi username for the floating "Buy me a coffee" button and the Support link. Empty hides them. | `plyback`                                |
+| `NEXT_PUBLIC_GOATCOUNTER`       | GoatCounter count address. Empty disables analytics.                                             | `https://plyback.goatcounter.com/count`  |
+| `NEXT_PUBLIC_GOATCOUNTER_DEBUG` | `1` also counts from localhost in `npm run dev` (development builds only)                        | (empty)                                  |
 | `NEXT_PUBLIC_REPO_URL`          | Public source code repository, linked as "Source code" in the footer. Empty hides the link.      | `https://github.com/Vaibhav2795/plyback` |
 
 These are built into the app, so changing one needs a rebuild (and on Vercel, a redeploy).

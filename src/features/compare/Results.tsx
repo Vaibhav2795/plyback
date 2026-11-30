@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { SITE_URL } from '@/lib/site';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -62,7 +63,7 @@ function Openings({ player, colour }: { player: ComparedPlayer; colour: Colour }
 function CopyLink({ data }: { data: Comparison }) {
   const [message, setMessage] = useState('');
   const copy = async () => {
-    const link = `${location.origin}/compare${compareQuery(data.a, data.b)}`;
+    const link = `${SITE_URL}/compare${compareQuery(data.a, data.b)}`;
     try {
       await navigator.clipboard.writeText(link);
       setMessage('Link copied.');

@@ -139,3 +139,55 @@ export function cardSquares(fen: string, flipped: boolean): { dark: boolean; pie
     }
   return out;
 }
+
+// ── The card in the share link itself ───────────────────────────────────────────────────────────
+// Link previews must render in a moment, without fetching the game. So a share link carries what
+// the card shows: wn/bn names, wr/br ratings, r result, f final position (FEN board, "-" for "/"),
+// s speed, tc time control, d end date (YYYYMMDD). Everything is checked before use.
+
+type Query = Record<string, string | string[] | undefined>;
+const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+const RESULT_CODES: Record<string, string> = { '1-0': '1-0', '0-1': '0-1', '½-½': 'd', '*': '*' };
+const RESULT_FROM_CODE: Record<string, string> = { '1-0': '1-0', '0-1': '0-1', d: '½-½', '*': '*' };
+const BOARD = /^[pnbrqkPNBRQK1-8]{1,8}(-[pnbrqkPNBRQK1-8]{1,8}){7}$/;
+const NAME = /^[^\u0000-\u001f<>]{1,40}$/;
+
+/** Adds the card's own data to a share link's query. */
+export function writeCardParams(query: URLSearchParams, game: SourceGame, fen: string) {
+  query.set('wn', game.white.username.slice(0, 40));
+  query.set('bn', game.black.username.slice(0, 40));
+  if (typeof game.white.rating === 'number') query.set('wr', String(game.white.rating));
+  if (typeof game.black.rating === 'number') query.set('br', String(game.black.rating));
+  query.set('r', RESULT_CODES[gameResult(game)] ?? '*');
+  query.set('f', fen.split(' ')[0].replace(/\//g, '-'));
+  const header = game.pgn.match(/\[TimeControl "([^"]+)"\]/)?.[1];
+  if (!(game.imported && !header) && game.time_class) query.set('s', game.time_class);
+  if (header && /^[\d+/:-]{1,20}$/.test(header)) query.set('tc', header);
+  if (game.end_time) query.set('d', new Date(game.end_time * 1000).toISOString().slice(0, 10).replace(/-/g, ''));
+}
+
+/** The card's data from a share link's query, or null when it isn't all there (older links). */
+export function cardFromQuery(query: Query, summary: { white?: Partial<SideSummary>; black?: Partial<SideSummary> } = {}): ReviewCardData | null {
+  const wn = one(query.wn);
+  const bn = one(query.bn);
+  const board = one(query.f);
+  const result = RESULT_FROM_CODE[one(query.r) ?? ''];
+  if (!wn || !bn || !NAME.test(wn) || !NAME.test(bn) || !board || !BOARD.test(board) || !result) return null;
+  const rating = (value: string | undefined) => (value && /^\d{1,4}$/.test(value) ? value : '');
+  const speed = one(query.s);
+  const control = one(query.tc);
+  const date = one(query.d);
+  const game: SourceGame = {
+    url: '',
+    pgn: control && /^[\d+/:-]{1,20}$/.test(control) ? `[TimeControl "${control}"]` : '',
+    time_class: speed && /^[a-z]{1,12}$/.test(speed) ? speed : '',
+    rules: 'chess',
+    end_time: date && /^\d{8}$/.test(date) ? Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8)) / 1000 : 0,
+    white: { username: wn, rating: Number(rating(one(query.wr))) || '?', result: result === '1-0' ? 'win' : '' },
+    black: { username: bn, rating: Number(rating(one(query.br))) || '?', result: result === '0-1' ? 'win' : '' },
+    imported: !speed,
+  };
+  const data = reviewCardData(game, one(query.side) === 'b', summary, `${board.replace(/-/g, '/')} w - - 0 1`);
+  // The top player is White when the board is seen from Black's side.
+  return { ...data, result, top: { ...data.top, score: scoreFor(result, data.flipped) }, bottom: { ...data.bottom, score: scoreFor(result, !data.flipped) } };
+}

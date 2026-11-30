@@ -29,6 +29,8 @@ test('search, overview, games, replay, top players and back', async ({ page, con
     .first()
     .click();
   await expect(page.getByRole('tab', { name: /^Replay · vs/ })).toHaveAttribute('aria-selected', 'true');
+  // Opening a review puts its shareable address in the address bar.
+  await expect(page).toHaveURL(/\/r\/c\/demo_player\/\d{4}\/\d{2}\/\d+/);
   // When the analysis is done, the Summary offers "Start review →" in place of the progress bar.
   await expect(page.getByRole('button', { name: 'Start review →' })).toBeVisible({ timeout: 90_000 });
 
@@ -45,8 +47,12 @@ test('search, overview, games, replay, top players and back', async ({ page, con
   await expect(page).toHaveURL('/top-players');
   await expect(page.getByText('20 games loaded')).toBeVisible();
 
+  // Back returns to the review, at the move it was on (?m), and Back again to the games list.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/r\/c\/demo_player\/.*[?&]m=\d+/);
+  await expect(page.getByRole('tab', { name: /^Replay · vs/ })).toHaveAttribute('aria-selected', 'true');
   await page.goBack();
   await expect(page).toHaveURL('/player/demo_player');
-  await expect(page.getByRole('tab', { name: /^Replay · vs/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: /^Games/ })).toHaveAttribute('aria-selected', 'true');
   expect(errors).toEqual([]);
 });

@@ -7,6 +7,7 @@ import { exportPgn, pgnFileName } from '@/lib/share/pgnExport';
 import { reviewCardData } from '@/lib/share/reviewCard';
 import { reviewLink } from '@/lib/share/reviewLinks';
 import { summariseReview } from '@/lib/share/reviewSummary';
+import { SITE_URL } from '@/lib/site';
 import { toRecord } from '@/lib/stats/records';
 import type { Review } from '@/types';
 import { canvasToPng, drawReviewCard } from './drawReviewCard';
@@ -21,7 +22,8 @@ export function reviewFromSaved(entry: SavedGame): Review {
 /** The numbers for the link and image, once the analysis is complete. */
 const summaryOf = (review: Review) => (review.done ? summariseReview(review) : null);
 
-export const linkFor = (review: Review) => reviewLink(review.record, summaryOf(review), location.origin);
+/** On the canonical domain (NEXT_PUBLIC_SITE_URL), whichever address the visitor is on. */
+export const linkFor = (review: Review) => reviewLink(review.record, summaryOf(review), SITE_URL, review.fens[review.fens.length - 1]);
 
 export const cardFor = (review: Review) => {
   const summary = summaryOf(review);

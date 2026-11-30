@@ -6,7 +6,6 @@ import { cx } from '@/components/ui/cx';
 import text from '@/components/ui/text.module.css';
 import { reasons } from '@/lib/analysis/explain';
 import { PIECE_NAMES } from '@/lib/chess/material';
-import { isOwnGame } from '@/lib/stats/records';
 import type { Review } from '@/types';
 import { useReview } from '../ReviewProvider';
 import type { Challenge } from '../state/types';
@@ -29,13 +28,13 @@ function Answer({ review, index }: { review: Review; index: number }) {
 }
 
 export function ChallengeCard({ review, challenge }: { review: Review; challenge: Challenge }) {
-  const { user, hint, reveal, leaveChallenge } = useReview();
+  const { hint, reveal, leaveChallenge } = useReview();
   const { index } = challenge;
   const move = review.moves[index];
   const fen = review.fens[index];
   const fenParts = fen.split(' ');
   const player = review.record.source[move.color === 'w' ? 'white' : 'black'].username;
-  const who = isOwnGame(review.record, user) ? 'you' : player;
+  const who = player;
   const over = challenge.solved || challenge.revealed;
   const hinted = review.evals[index].best?.slice(0, 2);
   const hintedPiece = hinted ? new Chess(fen).get(hinted) : null;

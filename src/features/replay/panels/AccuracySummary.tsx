@@ -6,7 +6,6 @@ import { cx } from '@/components/ui/cx';
 import { accuracyOf, coachSummary } from '@/lib/analysis/turningPoints';
 import { moveNumber } from '@/lib/chess/moves';
 import { CLASSIFICATIONS, CLASSIFICATION_ORDER, ERROR_CLASSES } from '@/lib/constants';
-import { isOwnGame } from '@/lib/stats/records';
 import type { Classification, Phase, Review, Side } from '@/types';
 import { useReview } from '../ReviewProvider';
 import styles from './Summary.module.css';
@@ -20,19 +19,15 @@ const PHASES: [Phase, string][] = [
 const colourOf = (side: Side) => (side === 'w' ? 'white' : 'black');
 const SIDE_NAMES = { w: 'White', b: 'Black' } as const;
 
-/** Whether this side is the searched player ("You"). */
-function useIsYou(review: Review, side: Side) {
-  const { user } = useReview();
-  return isOwnGame(review.record, user) && review.record.colour === colourOf(side);
-}
+/** Whether this side is the player whose game it is (the searched or saved player). */
+const isReviewedSide = (review: Review, side: Side) => review.record.colour === colourOf(side);
 
-/** "White · You" with its colour chip. */
-function SideLabel({ side, you }: { side: Side; you: boolean }) {
+/** "White" or "Black" with its colour chip. */
+function SideLabel({ side }: { side: Side }) {
   return (
     <span className={styles.chipLabel}>
       <ColourChip colour={colourOf(side)} />
       {SIDE_NAMES[side]}
-      {you && ' · You'}
     </span>
   );
 }
@@ -46,7 +41,6 @@ function Outcome({ review, side }: { review: Review; side: Side }) {
 }
 
 function PlayerCard({ review, side }: { review: Review; side: Side }) {
-  const you = useIsYou(review, side);
   const accuracy = accuracyOf(review, (i) => review.moves[i].color === side);
   const name = review.record.source[colourOf(side)].username;
   const phases = PHASES.flatMap(([phase, label]) => {
@@ -56,7 +50,7 @@ function PlayerCard({ review, side }: { review: Review; side: Side }) {
   return (
     <div className={styles.box}>
       <div className={styles.boxTop}>
-        <SideLabel side={side} you={you} />
+        <SideLabel side={side} />
         <Outcome review={review} side={side} />
       </div>
       <span className={styles.player}>{name}</span>
@@ -72,10 +66,10 @@ function PlayerCard({ review, side }: { review: Review; side: Side }) {
   );
 }
 
-function Coach({ review }: { review: Review }) {
-  const { user, jump } = useReview();
+function Coach({ review, onJumped }: { review: Review; onJumped?: () => void }) {
+  const { jump } = useReview();
   const summary = coachSummary(review, review.record.colour[0] as Side);
-  const who = isOwnGame(review.record, user) ? 'You' : review.record.username;
+  const who = review.record.username;
   const { biggest, errors } = summary;
   return (
     <p className={styles.coach}>
@@ -92,7 +86,14 @@ function Coach({ review }: { review: Review }) {
         <>
           {' '}
           Biggest turning point:{' '}
-          <button type="button" className={styles.moveLink} onClick={() => jump(biggest.index + 1)}>
+          <button
+            type="button"
+            className={styles.moveLink}
+            onClick={() => {
+              jump(biggest.index + 1);
+              onJumped?.();
+            }}
+          >
             {moveNumber(biggest.index)} {review.moves[biggest.index].san}
           </button>{' '}
           (winning chances {Math.round(biggest.move.before)}% → {Math.round(biggest.move.after)}%).
@@ -103,12 +104,11 @@ function Coach({ review }: { review: Review }) {
 }
 
 function CountsRow({ review, side }: { review: Review; side: Side }) {
-  const you = useIsYou(review, side);
   const count = (kind: Classification) => review.rated.filter((m, i) => m.classification === kind && review.moves[i].color === side).length;
   return (
-    <tr className={cx(you && styles.you)}>
+    <tr className={cx(isReviewedSide(review, side) && styles.you)}>
       <th>
-        <SideLabel side={side} you={false} />
+        <SideLabel side={side} />
       </th>
       {CLASSIFICATION_ORDER.map((kind) => {
         const n = count(kind);
@@ -144,14 +144,14 @@ function Counts({ review }: { review: Review }) {
   );
 }
 
-export function AccuracySummary({ review }: { review: Review }) {
+export function AccuracySummary({ review, onJumped }: { review: Review; onJumped?: () => void }) {
   return (
     <div className={styles.accuracy}>
       <div className={styles.boxes}>
         <PlayerCard review={review} side="w" />
         <PlayerCard review={review} side="b" />
       </div>
-      {review.done && <Coach review={review} />}
+      {review.done && <Coach review={review} onJumped={onJumped} />}
       <Counts review={review} />
     </div>
   );

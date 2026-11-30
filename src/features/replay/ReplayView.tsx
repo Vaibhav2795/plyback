@@ -8,6 +8,9 @@ import text from '@/components/ui/text.module.css';
 import { Button } from '@/components/ui/Button';
 import { openReviewShare } from '@/features/share/shareStore';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { MobileReplay } from './mobile/MobileReplay';
+import { copyReviewLink, useMoveInAddress } from './useReviewAddress';
 import { useGameSession, type Guest } from '@/state/GameSession';
 import { usePlayerSession } from '@/state/PlayerSession';
 import { Board } from './Board';
@@ -19,6 +22,9 @@ import { PanelTabs } from './PanelTabs';
 import { PlayerBar } from './PlayerBar';
 import { useReview } from './ReviewProvider';
 import styles from './Layout.module.css';
+
+/** Narrow screens, and phones on their side (short, touch). */
+const PHONE_LAYOUT = '(max-width: 600px), (pointer: coarse) and (max-height: 500px)';
 
 const ShareDialog = dynamic(() => import('@/features/share/ShareDialog'), { ssr: false });
 
@@ -32,16 +38,10 @@ function BackLink({ guest }: { guest: Guest }) {
   const { goBack } = useGameSession();
   const { player } = usePlayerSession();
   return (
-    <a
-      className={styles.back}
-      href="/top-players"
-      onClick={(event) => {
-        event.preventDefault();
-        goBack();
-      }}
-    >
+    // An action (it may go back in history), so a button that looks like the link it replaces.
+    <button type="button" className={styles.back} onClick={goBack}>
       {backLabel(guest, !!player)}
-    </a>
+    </button>
   );
 }
 
@@ -59,9 +59,11 @@ function useCue() {
 
 export default function ReplayView() {
   const replay = useReview();
-  const { open, review, board, shareMode, setShareMode, user, stopPlay } = replay;
+  const { open, review, board, shareMode, setShareMode, stopPlay } = replay;
   const cue = useCue();
   const overlay = useOverlayState();
+  const phone = useMediaQuery(PHONE_LAYOUT);
+  useMoveInAddress(open, board.ply);
   const end = review?.moves.length ?? 0;
   useKeyboardShortcuts(
     {
@@ -80,14 +82,21 @@ export default function ReplayView() {
   useEffect(() => stopPlay, [stopPlay]);
 
   if (!open || !review) return <p style={{ color: 'var(--mute)', textAlign: 'center', padding: '40px 0' }}>Choose a game from the Games tab to replay it.</p>;
+  // Phones (and phones held sideways) get their own one-screen layout.
+  if (phone) return <MobileReplay review={review} />;
   const [top, bottom] = board.flipped ? (['w', 'b'] as const) : (['b', 'w'] as const);
   return (
     <>
       <div className={styles.topRow}>
         {open.guest ? <BackLink guest={open.guest} /> : <span />}
-        <Button size="small" className={styles.share} onClick={() => openReviewShare(review)}>
-          Share
-        </Button>
+        <span className={styles.topActions}>
+          <Button size="small" onClick={() => copyReviewLink(open, board.ply)}>
+            Copy link
+          </Button>
+          <Button size="small" className={styles.share} onClick={() => openReviewShare(review)}>
+            Share
+          </Button>
+        </span>
       </div>
       <div className={styles.replay}>
         <div className={styles.left}>
@@ -130,7 +139,7 @@ export default function ReplayView() {
           </Card>
         </div>
       </div>
-      {shareMode && <ShareDialog review={review} mode={shareMode} ply={board.ply} user={user} onClose={() => setShareMode(null)} />}
+      {shareMode && <ShareDialog review={review} mode={shareMode} ply={board.ply} onClose={() => setShareMode(null)} />}
     </>
   );
 }

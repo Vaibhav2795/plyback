@@ -8,6 +8,7 @@ import { useNavigate } from '@/state/navigation';
 import { usePlayerSession } from '@/state/PlayerSession';
 import { openSheet } from '@/components/ui/overlays';
 import { AppLink } from './AppLink';
+import { ThemeButton } from './ThemeControls';
 import { MENU_SHEET, SEARCH_SHEET } from './MobileMenus';
 import { useScreen } from './useScreen';
 import styles from './Header.module.css';
@@ -62,6 +63,7 @@ export function Header() {
             Compare
           </AppLink>
           <InstallLink />
+          <ThemeButton />
         </nav>
         {showSearch && (
           <div className={styles.search}>

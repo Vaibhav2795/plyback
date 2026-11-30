@@ -33,11 +33,12 @@ function challengeArrows(review: Review, board: BoardState): Arrow[] | null {
   return show && best ? [{ uci: best, colour: BEST_COLOUR, opacity: 0.85 }] : [];
 }
 
-export function boardArrows(review: Review, board: BoardState, fen: string, live: LiveAnalysis): Arrow[] {
+/** `showBest` false hides the better-move arrow (the phone layout shows it on request). */
+export function boardArrows(review: Review, board: BoardState, fen: string, live: LiveAnalysis, showBest = true): Arrow[] {
   const arrows = challengeArrows(review, board) ?? [];
   const rating = review.rated[board.ply - 1];
   const best = review.evals[board.ply - 1]?.best;
-  if (!board.challenge && !board.variation && rating && !['best', 'forced', 'excellent'].includes(rating.classification) && best)
+  if (showBest && !board.challenge && !board.variation && rating && !['best', 'forced', 'excellent'].includes(rating.classification) && best)
     arrows.push({ uci: best, colour: BEST_COLOUR, opacity: 0.85 });
   if (board.panel === 'analysis' && !hidesEngine(board) && live.fen === fen && live.done && live.lines[0])
     arrows.push({ uci: live.lines[0].pv[0], colour: LIVE_COLOUR, opacity: 0.7 });

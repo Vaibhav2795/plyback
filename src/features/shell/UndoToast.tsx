@@ -17,16 +17,18 @@ export function UndoToast() {
       {toast && (
         <div className={styles.toast} key={toast.id}>
           <span>{toast.message}</span>
-          <button
-            type="button"
-            className={styles.undo}
-            onClick={() => {
-              toast.action();
-              dismissToast(toast.id);
-            }}
-          >
-            {toast.actionLabel}
-          </button>
+          {toast.actionLabel && (
+            <button
+              type="button"
+              className={styles.undo}
+              onClick={() => {
+                toast.action?.();
+                dismissToast(toast.id);
+              }}
+            >
+              {toast.actionLabel}
+            </button>
+          )}
           {toast.duration == null && (
             <button type="button" className={styles.dismiss} aria-label="Dismiss" onClick={() => dismissToast(toast.id)}>
               ×

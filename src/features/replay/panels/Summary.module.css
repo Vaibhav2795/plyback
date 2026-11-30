@@ -109,7 +109,7 @@
   min-height: 18px;
   font-size: 12px;
 }
-/* The colour chip and "White · You". */
+/* The colour chip and "White" or "Black". */
 .chipLabel {
   display: inline-flex;
   align-items: center;

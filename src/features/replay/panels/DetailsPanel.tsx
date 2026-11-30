@@ -36,7 +36,6 @@ function HeadToHeadEntry({ review }: { review: Review }) {
 }
 
 function Facts({ review }: { review: Review }) {
-  const { user } = useReview();
   const { record } = review;
   const game = record.source;
   const opening = (game.eco?.split('/openings/')[1] ?? '').replace(/-/g, ' ') || record.opening;
@@ -53,7 +52,7 @@ function Facts({ review }: { review: Review }) {
       <dt>Result</dt>
       <dd>
         {review.head.Result ? `${review.head.Result} · ` : ''}
-        {resultSentence(record, user)} by {endReasonLabel(record.endReason).toLowerCase()}
+        {resultSentence(record)} by {endReasonLabel(record.endReason).toLowerCase()}
       </dd>
       <dt>Time control</dt>
       <dd>

@@ -1,40 +1,66 @@
-// Shared by the /r/… pages: their title, description and preview image.
+// Shared by the /r/… pages: their title, description and preview image, from the link alone
+// (no fetching), so crawlers get complete meta tags straight away.
 import type { Metadata } from 'next';
-import { reviewOgPath, replayAddress, type ReviewTarget } from '@/lib/share/reviewLinks';
-import { gameResult } from '@/lib/share/reviewCard';
+import { headers } from 'next/headers';
+import { reviewImagePath, type ReviewTarget } from '@/lib/share/reviewLinks';
+import { cardFromQuery, reviewCardData, type ReviewCardData } from '@/lib/share/reviewCard';
+import { fetchReviewGame, isPreviewCrawler } from '@/lib/share/serverGame';
 import { readSummary } from '@/lib/share/reviewSummary';
-import { fetchReviewGame } from '@/lib/share/serverGame';
-import { capitalize } from '@/lib/format';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
 
 export type Query = Record<string, string | string[] | undefined>;
 
-const GENERIC: Metadata = { title: { absolute: 'Game review | Plyback' }, description: 'Engine-rated moves and plain-English coaching for this chess game.' };
+const GENERIC_TITLE = 'Game review | Plyback';
+const GENERIC_DESCRIPTION = 'Engine-rated moves and plain-English coaching for this chess game, free in your browser.';
 
-export async function reviewMetadata(target: ReviewTarget | null, query: Query): Promise<Metadata> {
-  const robots = { index: false, follow: true };
-  if (!target) return { ...GENERIC, robots };
-  const image = { url: reviewOgPath(target, query), width: 1200, height: 630, alt: 'Game review on Plyback' };
-  const game = await fetchReviewGame(target);
-  const base: Metadata = { ...GENERIC, robots, openGraph: { type: 'article', images: [image] }, twitter: { card: 'summary_large_image', images: [image] } };
-  if (!game) return base;
-  const { white, black } = game;
-  const result = gameResult(game);
-  const title = `${white.username} vs ${black.username} · ${result} | Plyback`;
+/** The page's own address, query included, on the canonical domain. */
+function pageUrl(path: string, query: Query) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) if (typeof value === 'string') search.set(key, value);
+  const text = search.toString().replace(/%2C/gi, ',');
+  return `${SITE_URL}${path}${text ? `?${text}` : ''}`;
+}
+
+/**
+ * The card for the page's preview: from the link's own params, or, for a clean address-bar link
+ * opened by a link-preview crawler, from the game itself (3s limit). People never wait for it.
+ */
+async function previewCard(target: ReviewTarget | null, query: Query): Promise<ReviewCardData | null> {
+  if (!target) return null;
   const summary = readSummary(query);
-  const accuracy =
-    summary.white.accuracy != null && summary.black.accuracy != null
-      ? ` Accuracy ${summary.white.accuracy.toFixed(1)} / ${summary.black.accuracy.toFixed(1)}.`
-      : '';
-  const rating = (r: number | '?') => (typeof r === 'number' ? ` (${r})` : '');
-  const description = `${white.username}${rating(white.rating)} vs ${black.username}${rating(black.rating)}, ${capitalize(game.time_class || 'game')}, ${result}.${accuracy} Every move rated, with plain-English explanations.`;
+  const fromParams = cardFromQuery(query, summary);
+  if (fromParams) return fromParams;
+  const agent = (await headers()).get('user-agent') ?? '';
+  if (!isPreviewCrawler(agent)) return null;
+  const game = await fetchReviewGame(target);
+  return game ? reviewCardData(game, query.side === 'b', summary) : null;
+}
+
+export async function reviewMetadata(target: ReviewTarget | null, query: Query, path: string): Promise<Metadata> {
+  const card = await previewCard(target, query);
+  const white = card ? (card.flipped ? card.top : card.bottom) : null;
+  const black = card ? (card.flipped ? card.bottom : card.top) : null;
+  const title = card && white && black ? `${white.name} vs ${black.name} · ${card.result} | Plyback` : GENERIC_TITLE;
+  let description = GENERIC_DESCRIPTION;
+  if (card && white && black) {
+    const rated = (p: typeof white) => `${p.name}${p.rating ? ` (${p.rating})` : ''}`;
+    const accuracy = white.accuracy != null && black.accuracy != null ? ` Accuracy ${white.accuracy.toFixed(1)} / ${black.accuracy.toFixed(1)}.` : '';
+    const details = [card.timeControl, card.date].filter(Boolean).join(', ');
+    description = `${rated(white)} vs ${rated(black)}${details ? `, ${details}` : ''}, ${card.result}.${accuracy} Every move rated, with plain-English explanations.`;
+  }
+  const url = pageUrl(path, query);
+  const image = {
+    url: `${SITE_URL}${reviewImagePath(query, target)}`,
+    width: 1200,
+    height: 630,
+    alt: title.replace(' | Plyback', ' · game review on Plyback'),
+  };
   return {
-    ...base,
     title: { absolute: title },
     description,
-    openGraph: { type: 'article', title, description, images: [image] },
+    alternates: { canonical: url },
+    robots: { index: false, follow: true },
+    openGraph: { title, description, url, siteName: SITE_NAME, type: 'website', images: [image] },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }
-
-/** Where the opener sends the visitor. */
-export const openerAddress = (target: ReviewTarget | null, query: Query) => (target ? replayAddress(target, query.side === 'b') : null);

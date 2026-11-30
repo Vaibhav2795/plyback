@@ -9,7 +9,7 @@ import { useReview } from './ReviewProvider';
 import styles from './Layout.module.css';
 
 /** The mover's clock after their last move before this ply, or the starting time. */
-function clockAt(review: Review, side: Side, ply: number): number | null {
+export function clockAt(review: Review, side: Side, ply: number): number | null {
   for (let i = ply - 1; i >= 0; i--) {
     const left = review.clocks[i];
     if (review.moves[i].color === side && left != null) return left;

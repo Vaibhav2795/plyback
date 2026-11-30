@@ -5,7 +5,6 @@ import { detectTactics } from '@/lib/analysis/tactics';
 import { toUci } from '@/lib/chess/moves';
 import { CLASSIFICATIONS } from '@/lib/constants';
 import { longDate } from '@/lib/format';
-import { isOwnGame } from '@/lib/stats/records';
 import type { Review, Side } from '@/types';
 import type { CardData } from './drawCard';
 
@@ -49,9 +48,9 @@ function moveFace(review: Review, boardPly: number) {
   };
 }
 
-export function buildCard(review: Review, mode: ShareMode, boardPly: number, user: string, host: string) {
+export function buildCard(review: Review, mode: ShareMode, boardPly: number, host: string) {
   const { record } = review;
-  const who = isOwnGame(record, user) ? 'I' : record.username;
+  const who = record.username;
   const { ply, face, message } = mode === 'game' ? gameFace(review, who, record.colour[0] as Side) : moveFace(review, boardPly);
   const result = record.result === 'D' ? `Draw vs ${record.opponent}` : `${record.result === 'W' ? 'Won' : 'Lost'} vs ${record.opponent}`;
   const card: CardData = {
