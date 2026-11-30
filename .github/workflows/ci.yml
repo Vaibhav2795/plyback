@@ -43,7 +43,7 @@ jobs:
       # The tests use the runner's installed Google Chrome (channel: 'chrome'); no browser download.
       # Every request to another site is answered by tests/fixtures/mockApi.mjs, so nothing reaches Chess.com or Lichess.
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
