@@ -1,0 +1,315 @@
+.screen {
+  padding: 24px max(max(3vw, 14px), calc((100% - 1180px) / 2 + max(3vw, 14px))) 64px;
+  min-height: calc(100vh - 65px);
+}
+.top {
+  margin-bottom: 18px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--mute);
+  text-decoration: none;
+}
+.back:hover {
+  color: var(--ink);
+}
+/* Title and details on the left, the result (or "● Live") on the right. */
+.headRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 24px;
+}
+.headText {
+  min-width: 0;
+}
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 2px 0 4px;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--mute);
+}
+.meta a {
+  color: var(--mute);
+}
+.meta a:hover {
+  color: var(--ink);
+}
+
+.layout {
+  /* The board column is as wide as the screen's height allows, so the controls stay in view. */
+  --board-column: clamp(320px, calc(100vh - 290px), 660px);
+  display: grid;
+  grid-template-columns: minmax(0, var(--board-column)) minmax(280px, 360px);
+  gap: 28px;
+  align-items: start;
+}
+.boardColumn {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.boardRow {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+}
+.board {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+.loading {
+  display: grid;
+  place-items: center;
+  background: var(--card2);
+}
+
+.evalBar {
+  position: relative;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #3f3f46;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.evalBar i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #f4f4f5;
+  transition: height 0.4s ease;
+}
+.flipped i {
+  bottom: auto;
+  top: 0;
+}
+.evalText {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.whiteAhead {
+  bottom: 4px;
+  color: #27272a;
+}
+.blackAhead {
+  top: 4px;
+  color: #f4f4f5;
+}
+.flipped .whiteAhead {
+  bottom: auto;
+  top: 4px;
+}
+.flipped .blackAhead {
+  top: auto;
+  bottom: 4px;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 14px;
+  padding-left: 30px;
+}
+.chip {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.white {
+  background: #f4f4f5;
+}
+.black {
+  background: #27272a;
+}
+.name {
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clock {
+  font-size: 15px;
+  padding: 3px 9px;
+}
+
+.controls {
+  display: flex;
+  gap: 6px;
+  padding-left: 30px;
+}
+.controls button {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+}
+.controls button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+}
+.controls button:disabled {
+  opacity: 0.4;
+}
+.follow {
+  margin-left: auto;
+}
+.following {
+  background: var(--acc) !important;
+  color: var(--accInk) !important;
+  border-color: var(--acc) !important;
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  padding: 14px;
+  position: sticky;
+  top: 80px;
+}
+.engine {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.evalNumber {
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.2ch;
+}
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  min-height: 24px;
+}
+.moves {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(48vh, 420px);
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  overscroll-behavior: contain;
+}
+.moves li {
+  display: grid;
+  grid-template-columns: 2.6em 1fr 1fr;
+  align-items: center;
+}
+.number {
+  color: var(--mute);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.move {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-start;
+  min-height: 30px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font-size: 13.5px;
+  text-align: left;
+}
+.move:hover {
+  background: var(--card2);
+}
+.move[aria-current='true'] {
+  background: var(--card2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: 600;
+}
+.review {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 42px;
+  border-radius: 10px;
+  background: var(--acc);
+  color: var(--accInk);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+.credit {
+  margin: 0;
+}
+.credit a {
+  color: inherit;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .panel {
+    position: static;
+  }
+}
+@media (max-width: 600px) {
+  /* The result goes under the title, on one line. */
+  .headRow {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .screen {
+    padding-top: 12px;
+  }
+  .title {
+    font-size: 18px;
+  }
+  .boardRow {
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .evalText {
+    display: none;
+  }
+  .player,
+  .controls {
+    padding-left: 20px;
+  }
+  .controls button {
+    padding: 0 10px;
+  }
+}

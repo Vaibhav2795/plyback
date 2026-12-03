@@ -1,6 +1,6 @@
 'use client';
 
-import { Chess } from 'chess.js';
+import { chessJsAt } from '@/lib/chess/variant';
 import { Button } from '@/components/ui/Button';
 import { cx } from '@/components/ui/cx';
 import text from '@/components/ui/text.module.css';
@@ -37,7 +37,7 @@ export function ChallengeCard({ review, challenge }: { review: Review; challenge
   const who = player;
   const over = challenge.solved || challenge.revealed;
   const hinted = review.evals[index].best?.slice(0, 2);
-  const hintedPiece = hinted ? new Chess(fen).get(hinted) : null;
+  const hintedPiece = hinted ? chessJsAt(fen).get(hinted) : null;
 
   return (
     <InsightCard

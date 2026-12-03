@@ -6,11 +6,12 @@ import type { Platform } from '@/types';
 
 export const playerPath = (username: string, platform: Platform) => `${platform === 'lichess' ? '/lichess/' : '/player/'}${encodeURIComponent(username)}`;
 
-export type Section = 'home' | 'tops' | 'compare' | 'app' | 'replay';
+export type Section = 'home' | 'tops' | 'live' | 'compare' | 'app' | 'replay';
 
 export function sectionOf(pathname: string): Section {
   if (pathname === '/top-players') return 'tops';
   if (pathname === '/compare') return 'compare';
+  if (pathname === '/live' || pathname.startsWith('/live/')) return 'live';
   // /replay is the older address of an open game; /r/… is its shareable one.
   if (pathname === '/replay' || pathname.startsWith('/r/')) return 'replay';
   return /^\/(player|lichess)\//.test(pathname) ? 'app' : 'home';

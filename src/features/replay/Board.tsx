@@ -1,6 +1,6 @@
 'use client';
 
-import { Chess } from 'chess.js';
+import { chessJsAt } from '@/lib/chess/variant';
 import type { CSSProperties } from 'react';
 import { cx } from '@/components/ui/cx';
 import { Piece } from '@/components/ui/Piece';
@@ -22,7 +22,7 @@ function slideFrom(last: VerboseMove, flipped: boolean): CSSProperties {
 }
 
 function checkedKing(fen: string): string | null {
-  const chess = new Chess(fen);
+  const chess = chessJsAt(fen);
   if (!chess.in_check()) return null;
   return [...boardFromFen(fen)].find(([, p]) => p.type === 'k' && p.color === chess.turn())?.[0] ?? null;
 }

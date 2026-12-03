@@ -1,0 +1,897 @@
+/* The broadcast game page's own parts; the frame comes from the live viewer (LiveGame.module.css). */
+
+.sectionTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+}
+.soFar {
+  font-size: 11.5px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+/* Coaching */
+.coach {
+  display: grid;
+  gap: 5px;
+}
+.coach p {
+  margin: 0;
+}
+.coachHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.coachTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.change {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.coachText {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.theoryNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.theory::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--book);
+}
+.novelty {
+  color: var(--ink);
+  font-weight: 500;
+}
+.out {
+  font-style: italic;
+}
+.san .noveltyTag {
+  margin-right: 0;
+  padding: 0 6px;
+  font-size: 10px;
+}
+.noveltyTag {
+  display: inline-block;
+  flex: none;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #7c3aed;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+}
+/* A rare move leaving book: the same tag, neutral. */
+.noveltyTag.outOfBookTag {
+  background: var(--card2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Opening history */
+.opening {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.opening p {
+  margin: 0 0 4px;
+}
+.startPosition {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.startBoard {
+  width: 56px;
+  height: 56px;
+}
+.moves li.parseError {
+  display: block;
+  padding: 6px 4px;
+  color: var(--L, #e5484d);
+  font-size: 12.5px;
+}
+.openingName {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.eco {
+  flex: none;
+  margin-right: 2px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+.theoryStat {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.games {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--mute);
+  line-height: 1.6;
+}
+.games a {
+  color: var(--ink);
+}
+.outLabel {
+  color: var(--ink);
+}
+.inlineLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+/* Moves with time */
+.moves {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 6px 0 0;
+  max-height: min(40vh, 360px);
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+.moves li {
+  display: grid;
+  grid-template-columns: 2.4em 1fr 1fr;
+  align-items: center;
+}
+.number {
+  color: var(--mute);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.move {
+  display: grid;
+  gap: 0;
+  justify-items: start;
+  min-height: 38px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+@media (hover: hover) {
+  .move:hover {
+    background: var(--card2);
+  }
+}
+.move[aria-current='true'] {
+  background: var(--card2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.move[aria-current='true'] .san {
+  font-weight: 600;
+}
+.san {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.time {
+  display: flex;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.time span:empty {
+  display: none;
+}
+.longThink {
+  color: #b45309;
+  font-weight: 700;
+}
+.trouble {
+  color: var(--L);
+  font-weight: 700;
+}
+/* One-line key under the moves (wraps on phones). */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--mute);
+}
+/* Each item stays on one line; on a phone whole items wrap. */
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+/* The swatch takes the highlighted time's own colour (.longThink / .trouble set it). */
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* Book moves: muted, no badge; a thin divider after the last one. */
+.bookMove .san {
+  color: var(--mute);
+}
+.move.bookMove[aria-current='true'] .san {
+  color: var(--ink);
+}
+.moves li.bookDivider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 0 4px;
+  font-size: 11.5px;
+  color: var(--mute);
+}
+.moves li.bookDivider::before,
+.moves li.bookDivider::after {
+  content: '';
+  flex: 1 1 12px;
+  height: 1px;
+  background: var(--line);
+}
+.moves li.bookDivider span {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Eval graph */
+.graphRow {
+  padding-left: 30px;
+}
+.graphBox {
+  width: 100%;
+}
+.graph {
+  display: block;
+  width: 100%;
+  height: 56px;
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.accuracy,
+.standings {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.accuracy th,
+.accuracy td,
+.standings th,
+.standings td {
+  padding: 5px 4px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.accuracy thead th,
+.standings thead th {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--mute);
+}
+.accuracy tbody th,
+.standings tbody th {
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 14ch;
+}
+/* Fixed columns, so a long name ends in "…" on one line; a click shows it whole. */
+.standings {
+  table-layout: fixed;
+}
+.notEnough {
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 400;
+}
+.accuracy td.notEnoughCell {
+  text-align: left;
+}
+.rankCol {
+  width: 2.5em;
+}
+.ratingCol {
+  width: 4.2em;
+}
+.scoreCol {
+  width: 3.6em;
+}
+.standings tbody th {
+  max-width: none;
+  cursor: default;
+}
+.standingCell {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.standingName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.standingCell .fed {
+  flex: none;
+}
+.nameOpen .standingName {
+  white-space: normal;
+}
+.gapRow td {
+  text-align: left;
+  padding: 0 4px;
+  color: var(--mute);
+  line-height: 1.2;
+}
+.standings td:first-child,
+.standings thead th:first-child {
+  text-align: left;
+  width: 2.5em;
+}
+.standings thead th:nth-child(2) {
+  text-align: left;
+}
+.playing {
+  background: color-mix(in srgb, var(--acc) 10%, transparent);
+}
+.big {
+  font-size: 15px;
+  font-weight: 700;
+}
+.chip {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--line);
+  vertical-align: 0;
+}
+.whiteChip {
+  background: #f4f4f5;
+}
+.blackChip {
+  background: #27272a;
+}
+
+.playerCard {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.playerCard p {
+  margin: 0;
+}
+.playerName {
+  font-weight: 600;
+  font-size: 14px;
+}
+/* A two-player match: "Sindarov 5 – 3 Gukesh D", after N games. */
+.match {
+  display: grid;
+  gap: 4px;
+}
+.matchLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+}
+.matchSide {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+}
+.matchLine > .matchSide:first-child {
+  justify-items: end;
+  text-align: right;
+}
+.matchName {
+  max-width: 100%;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.matchMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.matchScore {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.matchPlayed {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.fed {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mute);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.clock {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--card2);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.clockActive {
+  background: var(--ink);
+  color: var(--bg);
+}
+.thinking {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.thinkingRow {
+  margin: -6px 0 0 30px;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.delayNote {
+  margin: -4px 0 0 30px;
+  font-size: 12px;
+  color: var(--mute);
+}
+span.phoneRunning {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.phoneDelay {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.liveDot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--W);
+  font-weight: 500;
+}
+.liveDot i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.creditLine {
+  margin: 0;
+}
+.creditLine a {
+  color: inherit;
+}
+
+/* Phone */
+a.phoneBack {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+/* One line: with a Won/Draw tag in the row, the name gives way, not the rating. */
+span.phoneRating {
+  flex: none;
+  white-space: nowrap;
+}
+.phoneResult {
+  padding: 4px max(3vw, 12px) 2px;
+}
+.phoneStatus {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.phoneBoard {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.phoneReview {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+.sheetMoves {
+  max-height: 260px;
+}
+.sheetTabs .graph {
+  height: 64px;
+}
+
+/* Desktop: board column on the left; on the right, the tabbed panel, exactly as tall as the
+   board column (it is taken out of the flow so it never makes the row taller) and scrolling
+   inside, so the page itself needn't scroll. */
+/* Tighter than the live viewer, so at 1280×800 the cards below start inside the screen. */
+/* These sit on top of the live viewer's classes (LiveGame.module.css). One more selector part
+   (section., .screen …) makes them win whichever stylesheet loads last: CSS Modules chunks load in
+   a different order in production than in development. */
+section.screen {
+  padding-top: 14px;
+  padding-bottom: 32px;
+}
+.screen > div:first-child {
+  margin-bottom: 10px;
+}
+/* The board column is as wide as the screen's height allows (at least 320px, so the board is at
+   least 290px), and never squeezed below that by the Moves panel. */
+.screen .layout {
+  --board-column: clamp(320px, calc(100vh - 455px), 640px);
+  /* The Moves panel takes the rest of the row, so the row lines up with the cards below. */
+  grid-template-columns: minmax(320px, var(--board-column)) minmax(300px, 1fr);
+  align-items: stretch;
+}
+.screen .layout > div:first-child {
+  gap: 6px;
+  min-width: 0;
+}
+/* The board (or its loading square): square, the column's width, never under 280px. */
+.screen .mainBoard {
+  width: 100%;
+  min-width: 280px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+.side {
+  position: relative;
+  min-height: 420px;
+}
+.sideInner {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+}
+
+/* The details cards, by the size of the standings (cardsLayout):
+   split – Accuracy and Players stacked (≈ 60%), Standings (≈ 40%), both columns ending level;
+   row   – Accuracy · Players · Standings, three equal columns of equal height;
+   none  – Accuracy and Players side by side, equal width and height.
+   In row and none, the left column steps aside (display: contents) so every card is a column. */
+.cards {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  align-items: stretch;
+}
+.cards_split {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.cards_row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cards_none {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cardColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.cards_row .cardColumn,
+.cards_none .cardColumn {
+  display: contents;
+}
+/* In split, the left column's last card grows so both columns end on the same line. */
+.cardColumn > .card:last-child {
+  flex: 1 1 auto;
+}
+.card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+}
+.card .sectionTitle {
+  margin: 0;
+}
+.boardsRowBox {
+  margin-top: 20px;
+}
+/* Two classes, so the row beats .boards (a grid, defined further down) on display. */
+.boards.boardsRow {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 6px;
+}
+.boards.boardsRow > li {
+  flex: none;
+  /* A 120px board inside the card's padding and border. */
+  width: 134px;
+}
+.screen > .creditLine {
+  margin-top: 18px;
+}
+.tabbed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.tabs {
+  display: flex;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs button {
+  flex: 1 0 auto;
+  padding: 12px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+}
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.tabBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 14px;
+}
+/* Moves: the move list takes the room left over and scrolls by itself, so the current move
+   stays in view while the eval, rating and opening stay put above it. */
+.movesBody {
+  display: flex;
+  flex-direction: column;
+}
+.movesBody > * {
+  flex: none;
+}
+.movesBody > .panelMoves {
+  flex: 1 1 auto;
+  min-height: 150px;
+  max-height: none;
+}
+.sideInner .creditLine {
+  flex: none;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.section {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.section p {
+  margin: 0;
+}
+
+/* Boards: a grid of small boards (about 96px). */
+.boards {
+  display: grid;
+  /* Each card's board at least 96px (the card adds 14px of padding and border). */
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.boardCard {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 11.5px;
+}
+.boardCard:hover {
+  border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+}
+.currentBoard {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 1px var(--acc);
+}
+.boardNames {
+  display: grid;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.boardName {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+.boardSurname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fedSmall {
+  flex: none;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.boardMini {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+.boardStatus {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phone */
+.boardsButton {
+  flex: none;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.sheetTabs {
+  overflow: visible;
+}
+.sheetTabs .tabs {
+  margin: 0 -4px;
+}
+.sheetTabs .tabs button {
+  min-height: 44px;
+}
+.sheetTabs .tabBody {
+  padding: 14px 0 0;
+  overflow: visible;
+}
+.sheetTabs .creditLine {
+  padding-top: 16px;
+}
+
+/* One column below 1024px: Accuracy, Players, Standings. */
+@media (max-width: 1023px) {
+  .cards.cards_split,
+  .cards.cards_row,
+  .cards.cards_none {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .screen .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    min-height: 0;
+  }
+  .sideInner {
+    position: static;
+    height: min(80vh, 640px);
+  }
+  .graphRow {
+    padding-left: 0;
+  }
+}
+.tabBody:focus {
+  outline: none;
+}

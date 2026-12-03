@@ -1,5 +1,5 @@
 // Plain-English reasons for why a move is good, and why the played move falls short.
-import { Chess } from 'chess.js';
+import { chessJsAt } from '@/lib/chess/variant';
 import { boardFromFen, FILES, otherSide, withTurn } from '@/lib/chess/fen';
 import { materialBalance, PIECE_NAMES, TRADE_VALUES } from '@/lib/chess/material';
 import { fromUci, playUci } from '@/lib/chess/moves';
@@ -20,7 +20,7 @@ const name = (type: PieceType) => PIECE_NAMES[type];
 
 /** Material the mover nets if the engine line is followed, counted at quiet points. */
 function lineGain(fen: string, line: string[], side: Side): number {
-  const chess = new Chess(fen);
+  const chess = chessJsAt(fen);
   const start = materialBalance(fen, side);
   let gain = 0;
   for (let k = 0; k < Math.min(line.length, 10); k++) {
@@ -108,7 +108,7 @@ function threatReasons(facts: MoveFacts): string[] {
 function mateThreatReasons(facts: MoveFacts): string[] {
   const { after, side, inCheck, context } = facts;
   if (inCheck || (context.mate ?? 0) > 0 || hasTactic(facts, 'backthreat')) return [];
-  const next = new Chess(withTurn(after, side));
+  const next = chessJsAt(withTurn(after, side));
   const mate = next.moves({ verbose: true }).find((candidate) => {
     next.move(candidate);
     const isMate = next.in_checkmate();
@@ -157,7 +157,7 @@ function gainReasons({ fen, move, side, context }: MoveFacts): string[] {
 }
 
 function fallbackReason({ fen, after, move, side }: MoveFacts): string {
-  const mobility = (position: string) => new Chess(withTurn(position, side)).moves().length;
+  const mobility = (position: string) => chessJsAt(withTurn(position, side)).moves().length;
   const before = mobility(fen);
   const now = mobility(after);
   if (move.piece === 'k') return 'It improves the king: safer, or more active if it is an endgame.';
@@ -173,7 +173,7 @@ export function reasons(fen: string, uci: string | null | undefined, context: Re
   const key = [fen, uci, context.mate ?? '', (context.pv ?? []).slice(0, 8).join(' '), context.cp ?? ''].join('|');
   const cached = cache.get(key);
   if (cached) return cached;
-  const chess = new Chess(fen);
+  const chess = chessJsAt(fen);
   const side = chess.turn();
   const move = chess.move(fromUci(uci));
   if (!move) return [];

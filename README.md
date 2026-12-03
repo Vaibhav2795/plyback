@@ -18,6 +18,7 @@ Free chess game review in your browser: engine-rated moves, plain-English coachi
 - **Find the better move:** replay pauses at your mistakes so you can try first, and you can play your own lines on the board.
 - **Patterns and habits:** recurring mistakes across your recent games, each with positions to retry, plus deep stats on the player overview.
 - **Opening tree:** your openings move by move, with scores and the lines that keep losing.
+- **Live now:** the best games being played on Lichess right now (top rated, blitz, rapid, bullet, classical and official broadcasts), updating as they're played. Open one to watch it with the engine, an eval bar and every move rated. Broadcast games also show Replay's explanations, accuracy so far, the opening against the Lichess Masters database (down to the novelty), time per move, an eval graph, the players and the round's other boards.
 - **Top players:** live Chess.com leaderboards and the top players' latest games.
 - **Compare two players:** ratings, results, openings, accuracy and head-to-head.
 - **Paste a PGN or a Lichess game link** to review any game.
@@ -32,7 +33,8 @@ Games come from the public Chess.com and Lichess APIs. Stockfish 19, compiled to
 
 - [Next.js 16](https://nextjs.org) (App Router) with React 19 and TypeScript (strict)
 - [Stockfish 19](https://stockfishchess.org) (lite, single-threaded NNUE WebAssembly build) in a Web Worker
-- [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 for move generation
+- [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 for move generation in standard chess
+- [chessops](https://github.com/niklasf/chessops) for Chess960 / Freestyle broadcasts: reading the moves, legality, SAN and 960 castling (chess.js 0.10.3 can't castle in 960). See `src/lib/chess/variant.ts`
 - CSS Modules, the [Inter](https://rsms.me/inter/) typeface
 - `next/og` for share-link preview images
 - [Vitest](https://vitest.dev) and Testing Library for unit and component tests, [Playwright](https://playwright.dev) for the end-to-end test
@@ -76,6 +78,17 @@ All are optional. See [`.env.example`](.env.example).
 
 These are built into the app, so changing one needs a rebuild (and on Vercel, a redeploy).
 
+These are read only by the server and never sent to the browser:
+
+| Variable                               | What it does                                                                                                                                                                                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LICHESS_TOKEN`                        | A Lichess API token (no scopes needed) for `/api/explorer/masters`, which the live broadcast page uses for opening history. Without it the Masters database may refuse the calls.                                                                 |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Optional. Vercel KV / Upstash Redis (REST), for counting how often visitors open each broadcast over 7 days, a tie-break on the Tournaments tab. `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` work too. Without them nothing is counted. |
+
+### Tournaments on /live
+
+The Tournaments tab lists Lichess's active broadcasts (`/api/broadcast/top`, cached 60 seconds) in this order: events pinned in [`src/config/featuredBroadcasts.ts`](src/config/featuredBroadcasts.ts) (by tour id or a keyword in the name), then Lichess's tier, then within a tier live rounds first, the round's average rating, its number of GMs and Plyback views. Edit that file to pin an event.
+
 ## Project structure
 
 Layers depend only downwards: routes → features → shared UI → `lib`. Nothing in `lib` imports React.
@@ -94,6 +107,7 @@ src/
     replay/         Board, move controls, side panels, analysis state
     deep/           Re-analysing a review at a greater depth
     share/          Share links, preview and downloadable images, PGN export
+    live/           Live games from Lichess: the lobby, its live updates, and the single-game viewer
     top-players/    Leaderboards and a top player's games
     compare/        Two players side by side
     paste/          Paste a PGN or game link
@@ -145,6 +159,7 @@ Plyback is free, with no ads. If it helps your chess, you can [buy me a coffee o
 
 - **[Stockfish](https://stockfishchess.org)** (GPL-3.0), via [stockfish.js](https://github.com/nmrugg/stockfish.js) by Nathan Rugg
 - **[chess.js](https://github.com/jhlywa/chess.js)** (BSD-2-Clause) for move generation
+- **[chessops](https://github.com/niklasf/chessops)** (GPL-3.0-or-later) for Chess960 games
 - **Chess pieces** ("cburnett" set) by Colin M.L. Burnett (CC BY-SA 3.0)
 - **[Inter](https://rsms.me/inter/)** typeface by Rasmus Andersson (SIL Open Font License 1.1)
 - **Data** from the [Chess.com Published-Data API](https://www.chess.com/news/view/published-data-api) and the [Lichess API](https://lichess.org/api)

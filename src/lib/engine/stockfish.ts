@@ -1,4 +1,5 @@
 // A typed UCI client for one Stockfish web worker. Searches run one at a time.
+import { needsChess960 } from '@/lib/chess/variant';
 import { ENGINE_URL } from '@/lib/constants';
 
 export interface EngineScore {
@@ -50,6 +51,7 @@ export class StockfishClient {
   private queue: Promise<unknown> = Promise.resolve();
   private handler: ((line: string) => void) | null = null;
   private multiPv = 1;
+  private chess960 = false;
 
   /** Starts the worker once. A failed start can be retried. */
   init(): Promise<void> {
@@ -124,6 +126,15 @@ export class StockfishClient {
         this.multiPv = multiPv;
         this.send(`setoption name MultiPV value ${multiPv}`);
       }
+      // Chess960 positions (castling rights off the standard squares): Stockfish reads the FEN's
+      // castling with 960 rules and names castling as the king taking its rook ("c1a1"), as the
+      // game's moves are stored (lib/chess/variant). Each position is searched from its own FEN,
+      // as for standard games, so no move list is sent.
+      const chess960 = needsChess960(fen);
+      if (chess960 !== this.chess960) {
+        this.chess960 = chess960;
+        this.send(`setoption name UCI_Chess960 value ${chess960}`);
+      }
       this.send(`position fen ${fen}`);
       this.send(`go depth ${depth}`);
     });
@@ -140,6 +151,7 @@ export class StockfishClient {
     this.ready = null;
     this.handler = null;
     this.multiPv = 1;
+    this.chess960 = false;
     this.queue = Promise.resolve();
   }
 }

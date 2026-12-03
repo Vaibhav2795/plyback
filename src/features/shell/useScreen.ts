@@ -6,7 +6,7 @@ import { sectionOf } from '@/state/navigation';
 import { playerKey } from '@/state/usePlayerLoader';
 import { usePlayerSession } from '@/state/PlayerSession';
 
-export type Screen = 'home' | 'tops' | 'compare' | 'app' | 'loading';
+export type Screen = 'home' | 'tops' | 'live' | 'compare' | 'app' | 'loading';
 
 /** The username and site named by a /player or /lichess address. */
 export function playerFromPath(pathname: string) {

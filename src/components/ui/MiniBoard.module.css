@@ -1,10 +1,15 @@
-.board {
+/* The default size and corners have no specificity (:where), so a className passed in sizes the
+   board whatever order the stylesheets load in. A plain .board width here once beat the live
+   page's width: 100% in some builds and shrank its main board to 60px. */
+:where(.board) {
   width: 60px;
   height: 60px;
+  border-radius: 4px;
+}
+.board {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
-  border-radius: 4px;
   overflow: hidden;
   flex: none;
   background: var(--card2);
@@ -20,8 +25,14 @@
 .dark {
   background: var(--sqD);
 }
+.highlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 213, 79, 0.5);
+}
 @media (max-width: 600px) {
-  .board {
+  :where(.board) {
     width: 48px;
     height: 48px;
   }

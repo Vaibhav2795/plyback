@@ -1,0 +1,56 @@
+/* A 16px "i" in a circle; its tap area reaches 44px without changing the layout. */
+.button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--mute);
+  font:
+    600 10.5px/1 Georgia,
+    'Times New Roman',
+    serif;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0;
+  vertical-align: middle;
+  cursor: help;
+}
+.button::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+}
+.button:hover,
+.button[aria-expanded='true'] {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--ink) 40%, var(--line));
+}
+
+/* The app's floating card (as the game preview): above sheets (60) and toasts (70). */
+.tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 75;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.16);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.tip[hidden] {
+  display: none;
+}
