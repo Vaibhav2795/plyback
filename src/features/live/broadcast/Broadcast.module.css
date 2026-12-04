@@ -608,12 +608,10 @@ section.screen {
 .screen > div:first-child {
   margin-bottom: 10px;
 }
-/* The board column is as wide as the screen's height allows (at least 320px, so the board is at
-   least 290px), and never squeezed below that by the Moves panel. */
+/* The board column takes about 60% of the row (at least 320px, so the board is at least 290px);
+   the Moves panel the rest, so the row lines up with the cards below. */
 .screen .layout {
-  --board-column: clamp(320px, calc(100vh - 455px), 640px);
-  /* The Moves panel takes the rest of the row, so the row lines up with the cards below. */
-  grid-template-columns: minmax(320px, var(--board-column)) minmax(300px, 1fr);
+  grid-template-columns: minmax(320px, 3fr) minmax(300px, 2fr);
   align-items: stretch;
 }
 .screen .layout > div:first-child {
