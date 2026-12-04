@@ -77,6 +77,13 @@
   place-items: center;
   background: var(--card2);
 }
+/* The board's loader, at the board's scale (the inline spinner is 16px). */
+.loading > span {
+  width: clamp(28px, 9%, 48px);
+  height: auto;
+  aspect-ratio: 1;
+  border-width: 3px;
+}
 
 .evalBar {
   position: relative;

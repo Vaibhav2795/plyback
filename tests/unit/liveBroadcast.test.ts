@@ -2,7 +2,8 @@
 // masters route's FEN check, the round stream, accuracy so far and the lobby's opening tab.
 import { describe, expect, it } from 'vitest';
 import { accuracySoFar, runningSide } from '@/features/live/broadcast/useBroadcastGame';
-import { boardIdOf, boardNumberOf, parseStandings, parseThinkTimes, splitPgns } from '@/features/live/broadcast/roundStore';
+import { boardIdOf, boardNumberOf, pairingPgns, parseStandings, parseThinkTimes, splitPgns } from '@/features/live/broadcast/roundStore';
+import { gameTitle, notStartedLabel } from '@/features/live/GameResult';
 import { defaultTab } from '@/features/live/LiveLobby';
 import type { MasterGame, MasterPosition } from '@/lib/api/explorer';
 import { feedFromPgn, historyFromMoves } from '@/lib/live/feed';
@@ -252,5 +253,47 @@ describe('the running clock', () => {
       5,
     );
     expect(think).toEqual({ Board001: { key: positionKey(fen), thinkTime: 17, fetchedAt: 5 } });
+  });
+});
+
+describe('a round that has not started', () => {
+  // As /api/broadcast/-/-/{round} answers before the first move: pairings, no positions.
+  const details = {
+    round: { id: 'gBI5kKDi', name: 'Game 9', startsAt: 1796392800000, url: 'https://lichess.org/broadcast/wch/game-9/gBI5kKDi' },
+    games: [
+      {
+        id: 'ACwXN5MX',
+        name: 'Sindarov, Javokhir - Gukesh D',
+        players: [
+          { name: 'Sindarov, Javokhir', title: 'GM', rating: 2782, fideId: 14205483, fed: 'UZB' },
+          { name: 'Gukesh D', title: 'GM', rating: 2710, fideId: 46616543, fed: 'IND' },
+        ],
+        status: '*',
+      },
+      { id: 'NoPlayer', players: [] },
+    ],
+  };
+
+  it('shows each game from its pairing: the start position, the players and the board number', () => {
+    const pgns = pairingPgns(details);
+    expect(pgns).toHaveLength(1);
+    expect(boardIdOf(pgns[0])).toBe('ACwXN5MX');
+    expect(boardNumberOf(pgns[0])).toBe(1);
+    const feed = feedFromPgn(pgns[0]);
+    expect(feed.moves).toHaveLength(0);
+    expect(feed.fens).toEqual(['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1']);
+    expect(feed.result).toBeFalsy();
+    expect(feed.white).toMatchObject({ name: 'Sindarov, Javokhir', title: 'GM', rating: 2782 });
+    expect(feed.black).toMatchObject({ name: 'Gukesh D', title: 'GM', rating: 2710 });
+    expect(feed.tags?.WhiteFideId).toBe('14205483');
+  });
+
+  it('says when it starts', () => {
+    const now = 1796392800000;
+    expect(notStartedLabel(now + 3 * 3600_000, now)).toBe('Starts in 3h');
+    expect(notStartedLabel(now + 25 * 60_000, now)).toBe('Starts in 25m');
+    expect(notStartedLabel(now - 60_000, now)).toBe('Starting soon');
+    expect(notStartedLabel(null, now)).toBe('Not started yet');
+    expect(gameTitle({ w: 'Sindarov, Javokhir', b: 'Gukesh D' }, null, 'Starts in 3h')).toBe('Sindarov vs Gukesh D · Starts in 3h | Plyback');
   });
 });

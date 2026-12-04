@@ -10,9 +10,26 @@ type Names = Record<Side, string>;
 /** "Gukesh D won" or "Draw": the line used on cards and in page titles. */
 export const resultHeadline = (outcome: Outcome, names: Names) => outcomeText(outcome, names).headline;
 
-/** The tab's title: "Gukesh D vs Sindarov · Draw | Plyback", "… · Live | Plyback" while it's on. */
-export const gameTitle = (names: Names, outcome: Outcome | null) =>
-  `${shortName(names.w)} vs ${shortName(names.b)} · ${outcome ? resultHeadline(outcome, names) : 'Live'} | Plyback`;
+/**
+ * The tab's title: "Gukesh D vs Sindarov · Draw | Plyback", "… · Live | Plyback" while it's on,
+ * "… · Starts in 3h | Plyback" before the first move (`waiting`).
+ */
+export const gameTitle = (names: Names, outcome: Outcome | null, waiting?: string | null) =>
+  `${shortName(names.w)} vs ${shortName(names.b)} · ${outcome ? resultHeadline(outcome, names) : (waiting ?? 'Live')} | Plyback`;
+
+/** "in 25m", "in 3h", "in 4 days". */
+export function untilLabel(ms: number): string {
+  const minutes = Math.max(1, Math.round(ms / 60_000));
+  if (minutes < 60) return `in ${minutes}m`;
+  const hours = Math.round(minutes / 60);
+  return hours < 48 ? `in ${hours}h` : `in ${Math.round(hours / 24)} days`;
+}
+
+/** A game with no moves yet: "Starts in 3h" from the round's start time, else "Starting soon" / "Not started yet". */
+export function notStartedLabel(startsAt: number | null, now: number): string {
+  if (startsAt == null) return 'Not started yet';
+  return startsAt > now ? `Starts ${untilLabel(startsAt - now)}` : 'Starting soon';
+}
 
 /** "Draw · by threefold repetition · ½-½": the whole result on one line. */
 export function resultLine(outcome: Outcome, names: Names): string {
@@ -37,11 +54,24 @@ export function LiveNow({ move, className }: { move?: number; className?: string
  * The header's right side. Desktop: the result on two lines (who won, why) with the score; phones
  * (≤ 600px): one line under the title. While the game is on: "● Live · move N".
  */
-export function ResultBlock({ outcome, names, move, connecting }: { outcome: Outcome | null; names: Names; move?: number; connecting?: boolean }) {
-  if (connecting)
+export function ResultBlock({
+  outcome,
+  names,
+  move,
+  connecting,
+  waiting,
+}: {
+  outcome: Outcome | null;
+  names: Names;
+  move?: number;
+  connecting?: boolean;
+  /** Before the first move: "Starts in 3h" (see notStartedLabel). */
+  waiting?: string | null;
+}) {
+  if (connecting || (waiting && !outcome))
     return (
       <div className={styles.block}>
-        <span className={styles.connecting}>Connecting…</span>
+        <span className={styles.connecting}>{connecting ? 'Connecting…' : waiting}</span>
       </div>
     );
   if (!outcome)

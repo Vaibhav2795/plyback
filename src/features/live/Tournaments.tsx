@@ -14,6 +14,7 @@ import { TextToggle } from '@/components/ui/TextToggle';
 import { track } from '@/lib/analytics';
 import { isLive, type LiveTournament } from '@/lib/live/tournaments';
 import type { LiveGame } from '@/lib/live/types';
+import { untilLabel } from './GameResult';
 import { useNow } from './liveStore';
 import styles from './Live.module.css';
 
@@ -36,12 +37,7 @@ export function filterTournaments(list: LiveTournament[], filter: Filter): LiveT
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** "in 25m", "in 3h", "in 4 days". */
-export function untilLabel(ms: number): string {
-  const minutes = Math.max(1, Math.round(ms / 60_000));
-  if (minutes < 60) return `in ${minutes}m`;
-  const hours = Math.round(minutes / 60);
-  return hours < 48 ? `in ${hours}h` : `in ${Math.round(hours / 24)} days`;
-}
+export { untilLabel };
 
 /** "● 8 live games", or when the next round starts. */
 export function statusLabel(t: LiveTournament, now: number): { live: boolean; text: string } {
