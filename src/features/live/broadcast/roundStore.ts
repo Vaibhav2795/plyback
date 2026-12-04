@@ -156,6 +156,8 @@ export function parseStandings(data: unknown): Standing[] | null {
 
 interface Store {
   state: RoundState;
+  /** The last standings request failed (a 429, a network error): try again on the next refresh. */
+  standingsFailed?: boolean;
   listeners: Set<() => void>;
   users: number;
   controller: AbortController | null;
@@ -207,9 +209,12 @@ async function loadStandings(store: Store) {
   if (!tour) return;
   try {
     const response = await fetch(`${BASE}/broadcast/${tour.id}/players`, { headers: { Accept: 'application/json' } });
+    // A 404 means the broadcast has no standings; anything else not OK is worth another try.
+    store.standingsFailed = !response.ok && response.status !== 404;
     if (response.ok) update(store, { standings: parseStandings(await response.json()) });
   } catch {
-    // The standings are extra; the round works without them.
+    // The standings are extra; the round works without them. Asked again on the next refresh.
+    store.standingsFailed = true;
   }
 }
 
@@ -241,7 +246,7 @@ async function loadDetails(store: Store, round: string, first: boolean) {
     // Games the stream hasn't sent yet (a round not started): shown from the pairings until it does.
     const known = new Set(store.state.boards.map((b) => b.id));
     for (const pgn of pairingPgns(json)) if (!known.has(boardIdOf(pgn) ?? '')) setBoard(store, pgn, true);
-    if (first) loadStandings(store);
+    if (first || store.standingsFailed) loadStandings(store);
   } catch {
     // Names and boards still come from the stream.
   }
