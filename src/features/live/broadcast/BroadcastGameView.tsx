@@ -179,7 +179,7 @@ function tabPanels(game: BroadcastGame, roundId: string, gameId: string, moves: 
 }
 
 function Desktop({ game, roundId, gameId, index, last, following, flipped, go, follow, flip }: ViewProps) {
-  const { feed, status, evals, rated, theory, round } = game;
+  const { feed, status, evals, rated, theory, round, waiting } = game;
   const url = feed.url ?? `https://lichess.org/broadcast/-/-/${roundId}/${gameId}`;
   // A PGN that couldn't be read to the end: following the game shows Lichess's current position.
   const latest = following ? game.latestFen : null;
@@ -239,6 +239,7 @@ function Desktop({ game, roundId, gameId, index, last, following, flipped, go, f
             names={{ w: feed.white.name, b: feed.black.name }}
             move={moveNumberOf(feed.moves.length)}
             connecting={status === 'connecting'}
+            waiting={waiting}
           />
         </div>
       </div>
@@ -256,7 +257,7 @@ function Desktop({ game, roundId, gameId, index, last, following, flipped, go, f
             )}
           </div>
           <PlayerBar player={game.players[bottom]} side={bottom} game={game} index={index} last={last} />
-          {!feed.result && <p className={styles.delayNote}>Broadcast may be delayed</p>}
+          {status === 'live' && <p className={styles.delayNote}>Broadcast may be delayed</p>}
           <div className={live.controls}>
             <button type="button" aria-label="First move" onClick={() => go(0)} disabled={index === 0}>
               «
@@ -309,7 +310,7 @@ function Desktop({ game, roundId, gameId, index, last, following, flipped, go, f
 
 /** Phone: one fixed screen like Replay's; the extras open in the "Game details" sheet. */
 function Phone({ game, roundId, gameId, index, last, following, flipped, go, follow, flip }: ViewProps) {
-  const { feed, status, evals, rated, theory, round } = game;
+  const { feed, status, evals, rated, theory, round, waiting } = game;
   const url = feed.url ?? `https://lichess.org/broadcast/-/-/${roundId}/${gameId}`;
   const sheet = useSheet(DETAILS);
   // A PGN that couldn't be read to the end: following the game shows Lichess's current position.
@@ -393,7 +394,9 @@ function Phone({ game, roundId, gameId, index, last, following, flipped, go, fol
             Boards ({round.boards.length})
           </button>
         )}
-        {!game.outcome && <span className={styles.phoneStatus}>{status === 'connecting' ? <Spinner /> : <LiveNow />}</span>}
+        {!game.outcome && (
+          <span className={styles.phoneStatus}>{status === 'connecting' ? <Spinner /> : waiting ? <span className={text.mute}>{waiting}</span> : <LiveNow />}</span>
+        )}
       </header>
       {game.outcome && (
         <div className={styles.phoneResult}>
@@ -420,7 +423,7 @@ function Phone({ game, roundId, gameId, index, last, following, flipped, go, fol
         {row(bottom)}
       </div>
       <section className={mobile.card} aria-live="polite" aria-label="Coaching">
-        {!feed.result && <p className={styles.phoneDelay}>Broadcast may be delayed</p>}
+        {status === 'live' && <p className={styles.phoneDelay}>Broadcast may be delayed</p>}
         {fen && <Coach game={game} index={index} compact={compact} />}
         {review && (
           <Link href={review} className={styles.phoneReview}>
@@ -507,7 +510,7 @@ export function BroadcastGameView({ round: roundId, game: gameId }: { round: str
     if (tourId) countTourView(tourId);
   }, [tourId]);
 
-  useDocumentTitle(feed.fens.length ? gameTitle({ w: feed.white.name, b: feed.black.name }, game.outcome) : null);
+  useDocumentTitle(feed.fens.length ? gameTitle({ w: feed.white.name, b: feed.black.name }, game.outcome, game.waiting) : null);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

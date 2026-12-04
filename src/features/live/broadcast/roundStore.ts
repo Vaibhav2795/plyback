@@ -59,6 +59,8 @@ export interface RoundState {
   think: Record<string, ThinkSample>;
   /** The broadcast's deliberate delay in seconds, when it says. */
   delay: number | null;
+  /** When the round is scheduled to start (ms), if it says. */
+  startsAt: number | null;
   /** Each board's current position by game id, from the round's details: shown when its PGN can't be read to the end. */
   fens: Record<string, string>;
 }
@@ -104,6 +106,37 @@ export function parseLatestFens(data: unknown): Record<string, string> {
   return out;
 }
 
+/**
+ * The round's games as PGNs with no moves, from its details: a round that hasn't started has its
+ * pairings there before the stream sends anything. Each gets the players' names, titles, ratings
+ * and FIDE ids, its board number (its place in the list) and its address.
+ */
+export function pairingPgns(data: unknown): string[] {
+  const body = asObject(data);
+  const roundUrl = asString(asObject(body.round).url) ?? '';
+  return asArray(body.games).flatMap((value, i) => {
+    const game = asObject(value);
+    const id = asString(game.id);
+    const [white, black] = asArray(game.players).map(asObject);
+    if (!id || !white || !black) return [];
+    const tags: [string, string | number | undefined][] = [
+      ['Round', `?.${i + 1}`],
+      ['White', asString(white.name) ?? 'White'],
+      ['Black', asString(black.name) ?? 'Black'],
+      ['Result', asString(game.status) && asString(game.status) !== '*' ? asString(game.status) : '*'],
+      ['WhiteTitle', asString(white.title)],
+      ['BlackTitle', asString(black.title)],
+      ['WhiteElo', asNumber(white.rating)],
+      ['BlackElo', asNumber(black.rating)],
+      ['WhiteFideId', asNumber(white.fideId)],
+      ['BlackFideId', asNumber(black.fideId)],
+      ['GameURL', roundUrl ? `${roundUrl}/${id}` : `https://lichess.org/broadcast/-/-/-/${id}`],
+    ];
+    const head = tags.flatMap(([key, v]) => (v == null || v === '' ? [] : [`[${key} "${String(v).replace(/"/g, "'")}"]`]));
+    return [`${head.join('\n')}\n\n*`];
+  });
+}
+
 /** Standings from /broadcast/{tourId}/players, or null when the broadcast gives none. */
 export function parseStandings(data: unknown): Standing[] | null {
   const rows = asArray(data)
@@ -144,6 +177,7 @@ const empty = (): RoundState => ({
   standings: null,
   think: {},
   delay: null,
+  startsAt: null,
   fens: {},
 });
 
@@ -152,11 +186,12 @@ function update(store: Store, patch: Partial<RoundState>) {
   store.listeners.forEach((listener) => listener());
 }
 
-function setBoard(store: Store, pgn: string) {
+/** `pairing`: a game from the round's details, kept only until the stream sends the real one. */
+function setBoard(store: Store, pgn: string, pairing = false) {
   const id = boardIdOf(pgn);
   if (!id) return;
   const known = store.state.boards.find((b) => b.id === id);
-  if (known?.pgn === pgn) return;
+  if (known?.pgn === pgn || (pairing && known)) return;
   const feed = feedFromPgn(pgn);
   // A new move restarts the thinking; the same moves again (a fixed tag, a result) don't.
   const receivedAt = known && known.feed.moves.length === feed.moves.length ? known.receivedAt : Date.now();
@@ -200,8 +235,12 @@ async function loadDetails(store: Store, round: string, first: boolean) {
       players,
       think,
       delay: asNumber(asObject(data.round).delay) ?? null,
+      startsAt: asNumber(asObject(data.round).startsAt) ?? null,
       fens: parseLatestFens(json),
     });
+    // Games the stream hasn't sent yet (a round not started): shown from the pairings until it does.
+    const known = new Set(store.state.boards.map((b) => b.id));
+    for (const pgn of pairingPgns(json)) if (!known.has(boardIdOf(pgn) ?? '')) setBoard(store, pgn, true);
     if (first) loadStandings(store);
   } catch {
     // Names and boards still come from the stream.

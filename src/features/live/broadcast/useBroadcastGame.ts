@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { accuracyOf } from '@/lib/analysis/turningPoints';
 import { emptyFeed, feedOutcome, type Feed } from '@/lib/live/feed';
 import type { Outcome } from '@/lib/chess/termination';
+import { notStartedLabel } from '../GameResult';
 import { positionKey } from '@/lib/chess/fen';
 import { chess960Number } from '@/lib/chess/variant';
 import { moveTimes, readTimeControl, type MoveTime, type ThinkSample } from '@/lib/live/timing';
@@ -19,7 +20,8 @@ import { useOpeningHistory, type OpeningHistory } from './useOpeningHistory';
 const MISSING_AFTER_MS = 8000;
 export const PHASES: Phase[] = ['Opening', 'Middlegame', 'Endgame'];
 
-export type BroadcastStatus = 'connecting' | 'live' | 'over' | 'missing' | 'error';
+/** `scheduled`: the game is known (from the round's pairings or the stream) but has no moves yet. */
+export type BroadcastStatus = 'connecting' | 'scheduled' | 'live' | 'over' | 'missing' | 'error';
 
 /** A player's accuracy shows once they have this many rated (not book, not forced) moves. */
 export const MIN_RATED_MOVES = 5;
@@ -64,6 +66,8 @@ export interface BroadcastGame {
   /** When the PGN couldn't be read to the end: the board's current position from Lichess, if known. */
   latestFen: string | null;
   opening: string;
+  /** Before the first move: "Starts in 3h", "Starting soon" or "Not started yet"; null otherwise. */
+  waiting: string | null;
   /** The clock running for the side to move, while the game is on; null otherwise. */
   running: RunningSide | null;
 }
@@ -200,13 +204,34 @@ export function useBroadcastGame(roundId: string, gameId: string, focus: number 
   };
 
   const outcome = useMemo(() => feedOutcome(feed), [feed]);
-  const status: BroadcastStatus = missing ? 'missing' : !board ? (round.status === 'error' ? 'error' : 'connecting') : feed.result ? 'over' : 'live';
+  const status: BroadcastStatus = missing
+    ? 'missing'
+    : !board
+      ? round.status === 'error'
+        ? 'error'
+        : 'connecting'
+      : feed.result
+        ? 'over'
+        : feed.moves.length
+          ? 'live'
+          : 'scheduled';
+
+  // Before the first move, the time to the round's start (refreshed every 30 seconds).
+  const scheduled = status === 'scheduled';
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!scheduled) return;
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, [scheduled]);
+  const waiting = scheduled ? notStartedLabel(round.startsAt, now) : null;
 
   const sample = round.think[gameId];
   const receivedAt = board?.receivedAt ?? 0;
   const running = useMemo(() => (board ? runningSide(feed, times, sample, receivedAt) : null), [board, feed, times, sample, receivedAt]);
 
   return {
+    waiting,
     running,
     round,
     feed,
