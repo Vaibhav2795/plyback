@@ -22,7 +22,7 @@ import { formatSpent, type MoveTime } from '@/lib/live/timing';
 import type { MasterGame } from '@/lib/api/explorer';
 import type { EngineEval, ReviewedMove, Side } from '@/types';
 import type { RoundBoard, RoundPlayer, Standing } from './roundStore';
-import { PHASES, type BookRun, type PlayerDetails, type SideAccuracy } from './useBroadcastGame';
+import { MIN_RATED_MOVES, PHASES, type BookRun, type PlayerDetails, type SideAccuracy } from './useBroadcastGame';
 import styles from './Broadcast.module.css';
 
 const number = new Intl.NumberFormat('en');
@@ -477,8 +477,18 @@ export function LiveEvalGraph({
 /** The phases where at least one player has enough rated moves for an accuracy. */
 export const ratedPhases = (accuracy: SideAccuracy[]) => PHASES.filter((phase) => accuracy.some((row) => row.phases[phase] != null));
 
-function NotEnough() {
-  return <span className={styles.notEnough}>Not enough moves yet</span>;
+/**
+ * Why a player has no accuracy yet: every move so far is opening theory, or how many of the
+ * MIN_RATED_MOVES they have. Without a count (a phase cell), just "Not enough moves yet".
+ */
+export function notEnoughText(count?: number, inBook = false): string {
+  if (count == null) return 'Not enough moves yet';
+  if (count === 0 && inBook) return 'All moves so far are opening theory';
+  return `Not enough moves yet · ${count} of ${MIN_RATED_MOVES} rated`;
+}
+
+function NotEnough({ count, inBook }: { count?: number; inBook?: boolean }) {
+  return <span className={styles.notEnough}>{notEnoughText(count, inBook)}</span>;
 }
 
 /** Accuracy per player, overall and by phase, from the moves rated so far. */
@@ -488,12 +498,15 @@ export function AccuracyCard({
   ratedCount,
   total,
   over,
+  inBook = false,
 }: {
   accuracy: SideAccuracy[];
   players: Record<Side, PlayerDetails>;
   ratedCount: number;
   total: number;
   over: boolean;
+  /** Every move so far is opening theory. */
+  inBook?: boolean;
 }) {
   const soFar = !over || ratedCount < total;
   // A phase where neither player has enough rated moves has no column.
@@ -531,7 +544,7 @@ export function AccuracyCard({
               </th>
               {row.overall == null ? (
                 <td colSpan={1 + phases.length} className={styles.notEnoughCell}>
-                  <NotEnough />
+                  <NotEnough count={row.count} inBook={inBook} />
                 </td>
               ) : (
                 <>

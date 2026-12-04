@@ -1,6 +1,6 @@
 // The broadcast page's cards and graph: folded standings, rated phases, the graph's scale.
 import { describe, expect, it } from 'vitest';
-import { cardsLayout, formatScore, graphLevel, matchScore, missingRuns, ratedPhases, spentWords, standingsRows, timeWords } from '@/features/live/broadcast/parts';
+import { cardsLayout, formatScore, graphLevel, matchScore, missingRuns, notEnoughText, ratedPhases, spentWords, standingsRows, timeWords } from '@/features/live/broadcast/parts';
 import type { Standing } from '@/features/live/broadcast/roundStore';
 import type { SideAccuracy } from '@/features/live/broadcast/useBroadcastGame';
 
@@ -78,5 +78,14 @@ describe('the details cards layout', () => {
     expect(matchScore([{ ...sindarov, score: 4, rank: 2 }, { ...gukesh, score: 4, rank: 1 }])?.first.name).toBe('Gukesh D');
     expect(matchScore(table)).toBeNull();
     expect([5, 5.5, 0.5, 0].map(formatScore)).toEqual(['5', '5½', '½', '0']);
+  });
+});
+
+describe('no accuracy yet', () => {
+  it('says why: still in opening theory, or how many rated moves so far', () => {
+    expect(notEnoughText(0, true)).toBe('All moves so far are opening theory');
+    expect(notEnoughText(0, false)).toBe('Not enough moves yet · 0 of 5 rated');
+    expect(notEnoughText(2, false)).toBe('Not enough moves yet · 2 of 5 rated');
+    expect(notEnoughText()).toBe('Not enough moves yet');
   });
 });

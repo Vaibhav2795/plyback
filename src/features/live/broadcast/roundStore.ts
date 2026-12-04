@@ -208,7 +208,8 @@ async function loadStandings(store: Store) {
   const tour = store.state.tour;
   if (!tour) return;
   try {
-    const response = await fetch(`${BASE}/broadcast/${tour.id}/players`, { headers: { Accept: 'application/json' } });
+    // Through our server: Lichess allows this one from localhost only (see the route).
+    const response = await fetch(`/api/broadcast/players?tour=${encodeURIComponent(tour.id)}`);
     // A 404 means the broadcast has no standings; anything else not OK is worth another try.
     store.standingsFailed = !response.ok && response.status !== 404;
     if (response.ok) update(store, { standings: parseStandings(await response.json()) });

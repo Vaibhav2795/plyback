@@ -100,6 +100,9 @@ function Coach({ game, index, compact }: { game: BroadcastGame; index: number; c
   );
 }
 
+/** Every move played so far is opening theory (in the masters database, still in book). */
+const allTheory = (game: BroadcastGame) => game.feed.moves.length > 0 && game.theory.entries.every((entry) => entry.status === 'theory');
+
 /** The running clock, only while showing the newest position of a game still on. */
 const runningAt = (game: BroadcastGame, index: number, last: number) => (index === last ? game.running : null);
 
@@ -170,7 +173,7 @@ function tabPanels(game: BroadcastGame, roundId: string, gameId: string, moves: 
   return {
     moves,
     accuracy: () => (
-      <AccuracyCard accuracy={game.accuracy} players={game.players} ratedCount={game.ratedCount} total={feed.moves.length} over={!!feed.result} />
+      <AccuracyCard accuracy={game.accuracy} players={game.players} ratedCount={game.ratedCount} total={feed.moves.length} over={!!feed.result} inBook={allTheory(game)} />
     ),
     players: () => <PlayersCard players={game.players} />,
     standings: () => <StandingsTable standings={round.standings} highlight={[feed.white.name, feed.black.name]} />,
@@ -288,7 +291,7 @@ function Desktop({ game, roundId, gameId, index, last, following, flipped, go, f
       <div className={cx(styles.cards, styles[`cards_${cardsLayout(round.standings?.length ?? 0)}`])}>
         <div className={styles.cardColumn}>
           <div className={styles.card}>
-            <AccuracyCard accuracy={game.accuracy} players={game.players} ratedCount={game.ratedCount} total={feed.moves.length} over={!!feed.result} />
+            <AccuracyCard accuracy={game.accuracy} players={game.players} ratedCount={game.ratedCount} total={feed.moves.length} over={!!feed.result} inBook={allTheory(game)} />
           </div>
           <div className={styles.card}>
             <h3 className={styles.sectionTitle}>Players</h3>

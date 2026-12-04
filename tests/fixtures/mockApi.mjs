@@ -264,8 +264,6 @@ function answerLichessLive(route, pathname) {
     });
   if (pathname === '/api/broadcast/-/-/Round002')
     return json(route, { round: { id: 'Round002', name: 'Game 1' }, tour: { id: 'Tour0002', name: 'Demo Match' }, games: [] });
-  if (pathname === '/broadcast/Tour0002/players') return json(route, []);
-  if (pathname === '/broadcast/Tour0001/players') return json(route, standings);
   if (pathname === '/api/stream/game/Blitz001') return ndjson(route, STREAM);
   // The shared status stream and the position poll: nothing new.
   if (pathname.startsWith('/api/stream/games/') || pathname === '/api/games/export/_ids') return ndjson(route, []);
@@ -291,4 +289,9 @@ export async function mockApi(context) {
   await context.route('**/api/live', (route) => json(route, liveLobby));
   // Plyback's masters route asks Lichess's explorer with our token: answer it from the fixture.
   await context.route('**/api/explorer/masters?*', (route) => json(route, mastersAnswer(new URL(route.request().url()).searchParams.get('fen'))));
+  // Standings come through Plyback's own route too (Lichess allows them from localhost only).
+  await context.route('**/api/broadcast/players?*', (route) => {
+    const tour = new URL(route.request().url()).searchParams.get('tour');
+    return json(route, tour === 'Tour0001' ? standings : []);
+  });
 }

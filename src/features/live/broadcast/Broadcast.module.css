@@ -608,10 +608,13 @@ section.screen {
 .screen > div:first-child {
   margin-bottom: 10px;
 }
-/* The board column takes about 60% of the row (at least 320px, so the board is at least 290px);
-   the Moves panel the rest, so the row lines up with the cards below. */
+/* The board column takes about 60% of the row, but never more than the window's height allows:
+   the board and both players' names fit on screen when the page opens (the column is the board
+   plus the 30px eval bar; 245px is the site header, the title and the two name rows). At least
+   320px, so the board is at least 290px. The Moves panel takes the rest of the row, so the row
+   lines up with the cards below. */
 .screen .layout {
-  grid-template-columns: minmax(320px, 3fr) minmax(300px, 2fr);
+  grid-template-columns: minmax(320px, min(60%, calc(100vh - 245px))) minmax(300px, 1fr);
   align-items: stretch;
 }
 .screen .layout > div:first-child {
