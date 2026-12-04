@@ -295,3 +295,10 @@
     min-width: 0;
   }
 }
+
+/* A card title followed by an "i" tooltip. */
+.titleWithInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

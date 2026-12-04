@@ -1,7 +1,7 @@
 'use client';
 
 // The three best lines for the position on the board, updated while the engine thinks.
-import { Chess } from 'chess.js';
+import { chessJsAt } from '@/lib/chess/variant';
 import { useEffect, useRef, useState } from 'react';
 import { liveEngine } from '@/hooks/useEngine';
 import { toWhiteScore } from '@/lib/analysis/winPercent';
@@ -28,7 +28,7 @@ const MIN_UPDATE_MS = 400;
 const MIN_SHOWN_DEPTH = 6;
 
 async function search(fen: string, signal: AbortSignal, publish: (next: LiveAnalysis) => void) {
-  const turn = new Chess(fen).turn();
+  const turn = chessJsAt(fen).turn();
   const state: LiveAnalysis = { ...EMPTY, fen, lines: [] };
   let lastUpdate = 0;
   await liveEngine().analyse(fen, {
@@ -53,7 +53,7 @@ export function useLiveLines(fen: string | null): LiveAnalysis {
   const finished = useRef<LiveAnalysis>(EMPTY);
 
   useEffect(() => {
-    if (!fen || new Chess(fen).game_over() || finished.current.fen === fen) return;
+    if (!fen || chessJsAt(fen).game_over() || finished.current.fen === fen) return;
     const controller = new AbortController();
     const publish = (next: LiveAnalysis) => {
       if (controller.signal.aborted) return;
@@ -69,5 +69,5 @@ export function useLiveLines(fen: string | null): LiveAnalysis {
   if (!fen) return EMPTY;
   if (analysis.fen === fen) return analysis;
   // A position with no moves needs no search.
-  return { ...EMPTY, fen, done: new Chess(fen).game_over() };
+  return { ...EMPTY, fen, done: chessJsAt(fen).game_over() };
 }

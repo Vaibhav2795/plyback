@@ -1,6 +1,6 @@
 'use client';
 
-import { Chess } from 'chess.js';
+import { chessJsAt } from '@/lib/chess/variant';
 import { cx } from '@/components/ui/cx';
 import { Spinner } from '@/components/ui/Spinner';
 import { reasons } from '@/lib/analysis/explain';
@@ -12,7 +12,7 @@ import styles from './EngineLines.module.css';
 
 function Line({ fen, line, rank, finished }: { fen: string; line: LiveLine; rank: number; finished: boolean }) {
   const [first, ...rest] = lineToSan(fen, line.pv, 8).split(' ');
-  const pointOfView = new Chess(fen).turn() === 'w' ? 1 : -1;
+  const pointOfView = chessJsAt(fen).turn() === 'w' ? 1 : -1;
   const mate = line.mate != null && line.mate * pointOfView > 0 ? line.mate * pointOfView : null;
   const why = finished || line.depth >= 10 ? reasons(fen, line.pv[0], { mate, pv: line.pv, cp: line.cp * pointOfView }).slice(0, rank ? 2 : 4) : [];
   return (
@@ -35,7 +35,7 @@ function Line({ fen, line, rank, finished }: { fen: string; line: LiveLine; rank
 }
 
 function Body({ fen, live, on }: { fen: string; live: LiveAnalysis; on: boolean }) {
-  const chess = new Chess(fen);
+  const chess = chessJsAt(fen);
   if (!on) return <div className={styles.note}>Turn the engine on to see the best moves in this position, with an explanation of each.</div>;
   if (chess.in_checkmate())
     return (

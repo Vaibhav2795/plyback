@@ -36,6 +36,9 @@ export function MenuSheet() {
         >
           Paste a game
         </button>
+        <button type="button" onClick={() => go('/live')}>
+          Live
+        </button>
         <button type="button" onClick={() => go('/top-players')}>
           Top players
         </button>

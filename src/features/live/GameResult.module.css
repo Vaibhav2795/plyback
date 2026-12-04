@@ -1,0 +1,138 @@
+/* Desktop: on the right of the header. Line 1: who won (or Draw) and the score; line 2: why. */
+.block {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  max-width: 45%;
+  padding-top: 4px;
+  text-align: right;
+}
+.first {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.headline {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.reason {
+  font-size: 13px;
+  color: var(--mute);
+}
+.score {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+/* The separators only show in the one-line (phone) form. */
+.dot {
+  display: none;
+}
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--W);
+}
+.live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 2s ease-in-out infinite;
+}
+.move {
+  color: var(--mute);
+  font-weight: 500;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live i {
+    animation: none;
+  }
+}
+.connecting {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+/* "Won" / "Draw" beside a player's name. */
+.tag {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.wonTag {
+  background: color-mix(in srgb, var(--W) 16%, transparent);
+  color: var(--W);
+}
+.drawTag {
+  background: var(--card2);
+  color: var(--mute);
+}
+
+/* On cards: the size of the text around it. */
+.live.cardLive {
+  gap: 5px;
+  font-size: inherit;
+  font-weight: 500;
+}
+.live.cardLive i {
+  width: 7px;
+  height: 7px;
+}
+.cardResult {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Phones: one line under the title, "Draw · by threefold repetition · ½-½". */
+@media (max-width: 600px) {
+  .block {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0;
+    max-width: none;
+    padding-top: 0;
+    text-align: left;
+  }
+  .first {
+    display: contents;
+  }
+  .headline {
+    order: 1;
+    font-size: 14px;
+  }
+  .reason {
+    order: 2;
+  }
+  .score {
+    order: 3;
+    font-size: 13px;
+  }
+  .dot {
+    display: inline;
+    padding: 0 0.4em;
+  }
+}

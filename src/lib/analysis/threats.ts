@@ -1,4 +1,4 @@
-import { Chess } from 'chess.js';
+import { chessJsAt } from '@/lib/chess/variant';
 import { otherSide, withTurn } from '@/lib/chess/fen';
 import { TRADE_VALUES } from '@/lib/chess/material';
 import type { PieceType, Side, VerboseMove } from '@/types';
@@ -6,7 +6,9 @@ import type { PieceType, Side, VerboseMove } from '@/types';
 /** Every capture the given side could make if it were its turn. */
 export function capturesBy(fen: string, side: Side): VerboseMove[] {
   try {
-    return new Chess(withTurn(fen, side)).moves({ verbose: true }).filter((m) => m.captured);
+    return chessJsAt(withTurn(fen, side))
+      .moves({ verbose: true })
+      .filter((m) => m.captured);
   } catch {
     return [];
   }
@@ -14,7 +16,7 @@ export function capturesBy(fen: string, side: Side): VerboseMove[] {
 
 /** Whether the piece on a square is protected by its own side. */
 export function isDefended(fen: string, square: string, side: Side): boolean {
-  const chess = new Chess(withTurn(fen, side));
+  const chess = chessJsAt(withTurn(fen, side));
   const piece = chess.get(square);
   if (!piece || piece.type === 'k') return false;
   // Pretend the piece is an enemy one and see whether anything can take it.

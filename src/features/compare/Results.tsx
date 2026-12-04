@@ -92,12 +92,6 @@ export function Results({ data, onChange }: { data: Comparison; onChange: (next:
       </Card>
       <Card>
         <StatsTable data={data} />
-        {a.platform !== b.platform && (
-          <p className={styles.note}>Chess.com and Lichess ratings use different scales, so they are not ranked against each other.</p>
-        )}
-        <p className={styles.note}>
-          Site accuracy covers only games each site has reviewed ({a.summary.accuracyGames} and {b.summary.accuracyGames}).
-        </p>
         {!data.sample && <SampleAccuracy data={data} onDone={(sample) => onChange({ ...data, sample })} />}
       </Card>
       <HeadToHead data={data} onFound={(meetings) => onChange({ ...data, meetings })} />

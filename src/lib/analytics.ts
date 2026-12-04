@@ -1,5 +1,6 @@
 // Privacy-friendly counts through GoatCounter, when NEXT_PUBLIC_GOATCOUNTER is set.
 // count.js is loaded with no_onload, so every page view is counted here, once.
+import type { LiveChannel } from '@/lib/live/types';
 import type { Platform } from '@/types';
 
 /** The full count address, e.g. https://plyback.goatcounter.com/count. Empty disables analytics. */
@@ -18,6 +19,8 @@ export type AnalyticsEvent =
   | 'game-replayed'
   | 'pgn-pasted'
   | 'top-players-opened'
+  | 'live-lobby-opened'
+  | `live-game-opened-${LiveChannel | 'broadcast'}`
   | 'compare-opened'
   | 'kofi-clicked'
   | 'theme-light'

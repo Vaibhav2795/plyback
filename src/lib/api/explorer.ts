@@ -2,16 +2,20 @@
 import { asArray, asNumber, asObject, asString } from './parse';
 
 export interface MasterMove {
+  uci?: string;
   san: string;
   white: number;
   draws: number;
   black: number;
   averageRating?: number;
+  opening?: { eco: string; name: string } | null;
 }
 export interface MasterGame {
   id: string;
-  winner?: string;
+  winner?: string | null;
   year: number;
+  /** "2019-08". */
+  month?: string;
   white: { name: string; rating: number };
   black: { name: string; rating: number };
 }

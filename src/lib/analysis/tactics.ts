@@ -1,5 +1,5 @@
 // Names the tactic behind a move. Works from board geometry, so it needs no engine.
-import { Chess } from 'chess.js';
+import { chessJsAt } from '@/lib/chess/variant';
 import { boardFromFen, FILES, otherSide, withTurn, type BoardPiece } from '@/lib/chess/fen';
 import { PIECE_NAMES, TRADE_VALUES } from '@/lib/chess/material';
 import { fromUci } from '@/lib/chess/moves';
@@ -242,7 +242,7 @@ function removedDefender(p: Position, moverSafe: boolean): Tactic[] {
 
 function backRankThreat(p: Position): Tactic[] {
   if (p.mate || p.check || !boxedOnBackRank(p.after, p.king, p.foe)) return [];
-  const next = new Chess(withTurn(p.fenAfter, p.me));
+  const next = chessJsAt(withTurn(p.fenAfter, p.me));
   const threat = next.moves({ verbose: true }).find((candidate) => {
     if (!'rq'.includes(candidate.piece) || candidate.to[1] !== p.king[1]) return false;
     next.move(candidate);
@@ -252,7 +252,7 @@ function backRankThreat(p: Position): Tactic[] {
   });
   if (!threat) return [];
   // Only count it when this move is what created the threat.
-  const alreadyThere = new Chess(withTurn(p.fen, p.me))
+  const alreadyThere = chessJsAt(withTurn(p.fen, p.me))
     .moves({ verbose: true })
     .some((m) => m.from === threat.from && m.to === threat.to && m.san.includes('#'));
   return alreadyThere ? [] : [tactic('backthreat', `Back-rank threat: ${threat.san.replace('#', '')} would be mate, because the king has no escape square.`)];
@@ -266,7 +266,7 @@ export function detectTactics(fen: string, uci: string | null | undefined): Tact
   const key = `${fen}|${uci}`;
   const cached = cache.get(key);
   if (cached) return cached;
-  const chess = new Chess(fen);
+  const chess = chessJsAt(fen);
   const move = chess.move(fromUci(uci));
   if (!move) return [];
   const foe = otherSide(move.color);

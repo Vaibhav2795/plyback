@@ -56,6 +56,9 @@ export function Header() {
           >
             Paste a game
           </a>
+          <AppLink href="/live" aria-current={screen === 'live' ? 'page' : undefined}>
+            Live
+          </AppLink>
           <AppLink href="/top-players" aria-current={screen === 'tops' ? 'page' : undefined}>
             Top players
           </AppLink>

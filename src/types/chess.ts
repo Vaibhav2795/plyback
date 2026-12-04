@@ -22,4 +22,8 @@ export interface ParsedPgn {
   clocks: (number | undefined)[];
   baseTime: number | null;
   increment: number;
+  /** 'chess960' for Chess960 / Freestyle games (read with chessops); absent for standard chess. */
+  variant?: 'chess960';
+  /** The first move that couldn't be read: its index (0 is White's first move) and text. */
+  error?: { ply: number; san: string };
 }

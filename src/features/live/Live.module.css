@@ -1,0 +1,446 @@
+.screen {
+  padding: 36px max(max(3vw, 14px), calc((100% - 1280px) / 2 + max(3vw, 14px))) 72px;
+  min-height: calc(100vh - 65px);
+}
+.header h2 {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+.header p {
+  margin: 0;
+}
+.credit a {
+  color: inherit;
+}
+.error {
+  color: var(--L);
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+/* Plain text tabs, scrolling sideways when they don't fit. */
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+  margin: 16px 0 20px;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tab {
+  flex: none;
+  border: 0;
+  background: none;
+  margin-right: 18px;
+  padding: 11px 2px;
+  min-height: 44px;
+  font-weight: 500;
+  font-size: 13.5px;
+  color: var(--mute);
+  border-bottom: 2px solid transparent;
+}
+.tab[aria-selected='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.panel:focus-visible {
+  outline: none;
+}
+
+/* Cards: 4–5 across on desktop, 2 on phones. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
+  gap: 14px;
+}
+.card {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  transition: border-color 0.15s;
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+}
+.card:has(.open:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.board {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+/* The whole card opens the game; the lichess link sits above it. */
+.open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+}
+.open:focus-visible {
+  outline: none;
+}
+.source {
+  position: relative;
+  z-index: 2;
+}
+.over .board {
+  opacity: 0.6;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-weight: 500;
+}
+.name > span:first-child:not(.nameText) {
+  margin-right: 5px;
+}
+.nameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rating {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.clock {
+  margin-left: auto;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: var(--mute);
+  background: var(--card2);
+}
+.clock.running {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.clock.low {
+  color: var(--L);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--mute);
+}
+.details {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.source {
+  margin-left: auto;
+  flex: none;
+  color: var(--mute);
+  text-decoration: none;
+  padding: 4px 0 4px 6px;
+}
+.source:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--W);
+  font-weight: 500;
+}
+.live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live i {
+    animation: none;
+  }
+}
+
+.skeleton {
+  pointer-events: none;
+}
+.skeleton .board {
+  display: block;
+  background: var(--card2);
+}
+.skeletonLine {
+  display: block;
+  height: 14px;
+  width: 70%;
+  border-radius: 4px;
+  background: var(--card2);
+}
+
+/* Tournaments: the top event large, then the rest as cards. */
+.tournaments {
+  display: grid;
+  gap: 16px;
+}
+.tournaments > p {
+  margin: 0;
+}
+.chips {
+  justify-self: start;
+}
+.topEvent {
+  grid-template-columns: minmax(0, 1fr) 200px;
+  align-items: start;
+  gap: 20px;
+  padding: 18px;
+}
+.topEventText {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.topEventBoard {
+  width: 200px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+.topEvent .eventName {
+  font-size: 20px;
+}
+.eventTag {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--W) 14%, transparent);
+  color: var(--W);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.eventName {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.eventRound,
+.eventStatus,
+.eventReason {
+  margin: 0;
+  font-size: 13px;
+}
+.eventRound,
+.eventReason {
+  color: var(--mute);
+}
+.eventReason {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.topBoardNames {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.eventGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.eventCard {
+  align-content: start;
+  padding: 12px 14px;
+  gap: 4px;
+}
+.eventCard .eventTag {
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .screen {
+    padding-top: 20px;
+  }
+  .tabs {
+    margin: 12px calc(-1 * max(3vw, 14px)) 14px;
+    padding: 0 max(3vw, 14px);
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .card {
+    padding: 8px;
+    gap: 5px;
+  }
+  .player {
+    font-size: 12px;
+    gap: 4px;
+  }
+  /* Phones: name and clock; the rating would squeeze the name out. */
+  .rating {
+    display: none;
+  }
+  .clock {
+    font-size: 11.5px;
+    padding: 1px 4px;
+  }
+  .foot {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .details {
+    display: none;
+  }
+  .topEvent {
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 12px;
+    padding: 12px;
+  }
+  .topEventBoard {
+    width: 120px;
+  }
+  .topEvent .eventName {
+    font-size: 17px;
+  }
+  .eventGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+/* The home page's "Live now" row. */
+.strip {
+  min-width: 0;
+}
+.stripHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.stripHead h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+.stripHead h2 i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--W);
+  animation: pulse 2s ease-in-out infinite;
+}
+.stripCredit {
+  font-size: 12px;
+  color: var(--mute);
+}
+.stripMore {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--mute);
+  text-decoration: none;
+  padding: 8px 0;
+}
+.stripMore:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.stripRow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.compact {
+  padding: 8px;
+  gap: 5px;
+}
+.compact .player {
+  font-size: 12px;
+}
+.compact .rating,
+.compact .details,
+.compact .source {
+  display: none;
+}
+.compact .foot {
+  font-size: 11.5px;
+}
+@media (max-width: 1100px) {
+  .stripRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stripRow > :nth-child(n + 5) {
+    display: none;
+  }
+}
+/* Phones: a row that scrolls sideways, edge to edge. */
+@media (max-width: 600px) {
+  .stripRow {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin: 0 calc(-1 * max(3vw, 14px));
+    padding: 0 max(3vw, 14px);
+    gap: 10px;
+  }
+  .stripRow::-webkit-scrollbar {
+    display: none;
+  }
+  .stripRow > * {
+    flex: 0 0 40%;
+    scroll-snap-align: start;
+  }
+  .stripRow > :nth-child(n + 5) {
+    display: grid;
+  }
+  .stripMore {
+    font-size: 12.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stripHead h2 i {
+    animation: none;
+  }
+}

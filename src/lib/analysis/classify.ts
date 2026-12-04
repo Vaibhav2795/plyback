@@ -1,4 +1,4 @@
-import { Chess } from 'chess.js';
+import { chessJsAt } from '@/lib/chess/variant';
 import { LOSS_THRESHOLDS } from '@/lib/constants';
 import { nonPawnMaterial } from '@/lib/chess/material';
 import { toUci } from '@/lib/chess/moves';
@@ -32,7 +32,7 @@ export function classifyMove(game: ClassifiableGame, i: number): ReviewedMove {
   const after = winPercent(sign * game.evals[i + 1].cp);
   const loss = Math.max(0, before - after);
   let classification: Classification;
-  if (new Chess(game.fens[i]).moves().length === 1) classification = 'forced';
+  if (chessJsAt(game.fens[i]).moves().length === 1) classification = 'forced';
   else if (i < game.bookPlies && loss < LOSS_THRESHOLDS.mistake) classification = 'book';
   else if (toUci(move) === game.evals[i].best) classification = 'best';
   else classification = rateLoss(loss);
@@ -41,7 +41,7 @@ export function classifyMove(game: ClassifiableGame, i: number): ReviewedMove {
 
 /** The evaluation of a finished position, or null when the engine is needed. */
 export function terminalEval(fen: string): EngineEval | null {
-  const chess = new Chess(fen);
+  const chess = chessJsAt(fen);
   if (chess.in_checkmate()) return { cp: chess.turn() === 'w' ? -10000 : 10000, mate: 0, best: null, pv: [] };
   if (chess.in_draw()) return { cp: 0, mate: null, best: null, pv: [] };
   return null;

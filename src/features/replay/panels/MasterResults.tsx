@@ -16,7 +16,7 @@ function NotableGames({ games }: { games: MasterGame[] }) {
           <ButtonLink key={game.id} className={styles.master} href={`https://lichess.org/${game.id}`} target="_blank" rel="noopener">
             {game.white.name} ({game.white.rating}) – {game.black.name} ({game.black.rating})
             <span style={{ marginLeft: 'auto' }} className={text.mute}>
-              {score(game.winner)} · {game.year}
+              {score(game.winner ?? undefined)} · {game.year}
             </span>
           </ButtonLink>
         ))}

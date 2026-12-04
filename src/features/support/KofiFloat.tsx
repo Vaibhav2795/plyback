@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { cx } from '@/components/ui/cx';
 import { useOverlayState } from '@/components/ui/overlays';
@@ -42,12 +43,18 @@ const useHidden = () =>
     () => false,
   );
 
-/** Every page, except while a player loads, and Replay on phones and tablets (its controls take the bottom). */
+/**
+ * Every page, except while a player loads, Replay on phones and tablets, and a live broadcast game
+ * on phones (their controls take the bottom).
+ */
 function useAllowedHere() {
   const narrow = useMediaQuery('(max-width: 900px), (pointer: coarse) and (max-height: 500px)');
+  const phone = useMediaQuery('(max-width: 600px)');
   const screen = useScreen();
+  const pathname = usePathname();
   const { tab } = useGameSession();
   if (screen === 'loading') return false;
+  if (phone && pathname.startsWith('/live/broadcast/')) return false;
   return !(narrow && screen === 'app' && tab === 'review');
 }
 

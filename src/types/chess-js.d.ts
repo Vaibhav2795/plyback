@@ -17,11 +17,15 @@ declare module 'chess.js' {
     put(piece: { type: PieceType; color: Side }, square: string): boolean;
     remove(square: string): { type: PieceType; color: Side } | null;
     history(): string[];
+    /** Sets up a position; false (and the board unchanged) when the FEN is not valid. */
+    load(fen: string): boolean;
     /** Loads a PGN; false when it cannot be read. */
     load_pgn(pgn: string, options?: { sloppy?: boolean; newline_char?: string }): boolean;
     in_check(): boolean;
     in_checkmate(): boolean;
     in_draw(): boolean;
+    in_stalemate(): boolean;
+    insufficient_material(): boolean;
     game_over(): boolean;
   }
 }
