@@ -6,6 +6,7 @@ import { compressToEncodedURIComponent } from 'lz-string';
 import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { cx } from '@/components/ui/cx';
+import { BOARD_IDLE_MS, useWakeLock } from '@/hooks/useWakeLock';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ClassBadge, PlayerTitle } from '@/components/ui/Labels';
 import { MiniBoard } from '@/components/ui/MiniBoard';
@@ -157,6 +158,8 @@ interface Props {
 
 export function LiveGameView({ state, url: fallbackUrl, reviewPath }: Props) {
   const { feed, status } = state;
+  // On while the game is being played, however long it is watched without touching; once it is over, like a review.
+  useWakeLock(status !== 'missing' && status !== 'error', feed.result ? BOARD_IDLE_MS : undefined);
   const url = feed.url ?? fallbackUrl;
   const [viewing, setViewing] = useState<number | null>(null);
   const [flipped, setFlipped] = useState(false);
@@ -219,7 +222,7 @@ export function LiveGameView({ state, url: fallbackUrl, reviewPath }: Props) {
           <div className={styles.boardRow}>
             <EvalBar evaluation={evaluation} flipped={flipped} />
             {fen ? (
-              <MiniBoard fen={fen} flipped={flipped} highlight={move ? [move.from, move.to] : undefined} className={styles.board} />
+              <MiniBoard fen={fen} flipped={flipped} highlight={move ? [move.from, move.to] : undefined} className={styles.board} coordinates />
             ) : (
               <span className={cx(styles.board, styles.loading)}>
                 <Spinner />

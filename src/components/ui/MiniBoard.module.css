@@ -31,6 +31,33 @@
   inset: 0;
   background: rgba(255, 213, 79, 0.5);
 }
+/* Files and ranks in the corner squares, in the other square colour, as on the review board.
+   Sized from the board's own width, so they suit a phone board and a large one alike. */
+.withCoordinates {
+  container-type: inline-size;
+}
+.coordinate {
+  position: absolute;
+  z-index: 1;
+  font-size: clamp(9px, 2.4cqw, 12px);
+  font-weight: 700;
+  line-height: 1;
+  font-style: normal;
+}
+.light .coordinate {
+  color: var(--sqD);
+}
+.dark .coordinate {
+  color: var(--sqL);
+}
+.rank {
+  left: 3px;
+  top: 3px;
+}
+.file {
+  right: 3px;
+  bottom: 3px;
+}
 @media (max-width: 600px) {
   :where(.board) {
     width: 48px;

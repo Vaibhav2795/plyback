@@ -12,6 +12,7 @@ import { asArray, asNumber, asObject, asString } from '@/lib/api/parse';
 import { positionKey } from '@/lib/chess/fen';
 import { feedFromPgn, type Feed } from '@/lib/live/feed';
 import type { ThinkSample } from '@/lib/live/timing';
+import { pause, untilVisible, whileVisible } from '@/lib/visibility';
 
 const BASE = 'https://lichess.org';
 const RATE_LIMIT_MS = 60_000;
@@ -253,12 +254,16 @@ async function loadDetails(store: Store, round: string, first: boolean) {
   }
 }
 
+/** Follows the round's stream. Closed while the tab is hidden and reopened when it is back (see lib/visibility). */
 async function follow(store: Store, round: string, signal: AbortSignal) {
   let failures = 0;
   while (!signal.aborted) {
+    await untilVisible(signal);
+    if (signal.aborted) return;
     let delay: number;
+    const connection = whileVisible(signal);
     try {
-      const response = await fetch(`${BASE}/api/stream/broadcast/round/${round}.pgn`, { signal });
+      const response = await fetch(`${BASE}/api/stream/broadcast/round/${round}.pgn`, { signal: connection.signal });
       if (response.status === 404) return update(store, { status: 'missing' });
       if (!response.ok || !response.body) throw Object.assign(new Error(), { status: response.status });
       const reader = response.body.getReader();
@@ -278,11 +283,20 @@ async function follow(store: Store, round: string, signal: AbortSignal) {
       delay = Math.min(MAX_BACKOFF_MS, 2000 * 2 ** failures++);
     } catch (error) {
       if (signal.aborted) return;
+      // Hidden: closed on purpose. Catch up on what was missed, then reconnect when it is back.
+      if (connection.hidden()) {
+        failures = 0;
+        await untilVisible(signal);
+        if (!signal.aborted) loadDetails(store, round, false);
+        continue;
+      }
       const status = (error as { status?: number }).status;
       delay = status === 429 ? RATE_LIMIT_MS : Math.min(MAX_BACKOFF_MS, 2000 * 2 ** failures++);
       if (!store.state.boards.length) update(store, { status: 'error' });
+    } finally {
+      connection.dispose();
     }
-    await new Promise((resolve) => setTimeout(resolve, delay + Math.random() * 1000));
+    await pause(delay + Math.random() * 1000, signal);
   }
 }
 

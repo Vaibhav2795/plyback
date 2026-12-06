@@ -39,6 +39,7 @@ import { DetailTabs, hasBoards, useDetailTab, type DetailTab } from './DetailTab
 import { useBroadcastGame, type BroadcastGame, type PlayerDetails, type RunningSide } from './useBroadcastGame';
 import { countTourView } from './countView';
 import styles from './Broadcast.module.css';
+import { BOARD_IDLE_MS, useWakeLock } from '@/hooks/useWakeLock';
 
 const DETAILS = 'broadcast-details';
 const PHONE = '(max-width: 600px)';
@@ -252,7 +253,7 @@ function Desktop({ game, roundId, gameId, index, last, following, flipped, go, f
           <div className={live.boardRow}>
             <EvalBar evaluation={evaluation} flipped={flipped} />
             {fen ? (
-              <MiniBoard fen={fen} flipped={flipped} highlight={move ? [move.from, move.to] : undefined} className={cx(live.board, styles.mainBoard)} />
+              <MiniBoard fen={fen} flipped={flipped} highlight={move ? [move.from, move.to] : undefined} className={cx(live.board, styles.mainBoard)} coordinates />
             ) : (
               <span className={cx(live.board, styles.mainBoard, live.loading)}>
                 <Spinner />
@@ -416,7 +417,7 @@ function Phone({ game, roundId, gameId, index, last, following, flipped, go, fol
         {row(top)}
         <div className={mobile.boardWrap}>
           {fen ? (
-            <MiniBoard fen={fen} flipped={flipped} highlight={move ? [move.from, move.to] : undefined} className={styles.phoneBoard} />
+            <MiniBoard fen={fen} flipped={flipped} highlight={move ? [move.from, move.to] : undefined} className={styles.phoneBoard} coordinates />
           ) : (
             <span className={cx(styles.phoneBoard, live.loading)}>
               <Spinner />
@@ -504,6 +505,8 @@ export function BroadcastGameView({ round: roundId, game: gameId }: { round: str
   const game = useBroadcastGame(roundId, gameId, viewing);
   const phone = useMediaQuery(PHONE);
   const { feed, status } = game;
+  // On while the game is being played; once it is over, like a review.
+  useWakeLock(status !== 'missing' && status !== 'error', feed.result ? BOARD_IDLE_MS : undefined);
   const last = Math.max(0, feed.fens.length - 1);
   const index = viewing == null ? last : Math.min(viewing, last);
   const go = (next: number) => setViewing(next >= last ? null : Math.max(0, next));

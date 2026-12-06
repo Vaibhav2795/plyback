@@ -8,6 +8,7 @@ import { useOverlayState } from '@/components/ui/overlays';
 import text from '@/components/ui/text.module.css';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { BOARD_IDLE_MS, useWakeLock } from '@/hooks/useWakeLock';
 import { usePlayerSession } from '@/state/PlayerSession';
 import { MobileReplay } from './mobile/MobileReplay';
 import { useMoveInAddress } from './useReviewAddress';
@@ -60,6 +61,8 @@ export default function ReplayView() {
   );
   // Autoplay stops when the replay screen is left.
   useEffect(() => stopPlay, [stopPlay]);
+  // The screen stays on while the board is in use (autoplay counts), and may sleep when left alone.
+  useWakeLock(!!review, board.playing ? undefined : BOARD_IDLE_MS);
 
   if (!open || !review) return <p style={{ color: 'var(--mute)', textAlign: 'center', padding: '40px 0' }}>Choose a game from the Games tab to replay it.</p>;
   // Phones (and phones held sideways) get their own one-screen layout.

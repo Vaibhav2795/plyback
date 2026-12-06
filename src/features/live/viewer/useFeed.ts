@@ -2,9 +2,11 @@
 
 // Follows one live game. A Lichess game: one stream (/api/stream/game/{id}) that replays the
 // moves so far, then sends each new one; reconnects with backoff (a minute after a 429).
+// Closed while the tab is hidden and reopened as soon as it is back (see lib/visibility).
 // (Broadcast boards follow their round's stream instead: see broadcast/roundStore.ts.)
 import { useEffect, useState } from 'react';
 import { applyStreamLine, emptyFeed, historyFromMoves, START_FEN, withHistory, type Feed } from '@/lib/live/feed';
+import { pause, untilVisible, whileVisible } from '@/lib/visibility';
 
 const BASE = 'https://lichess.org';
 const RATE_LIMIT_MS = 60_000;
@@ -24,15 +26,6 @@ class HttpError extends Error {
 }
 
 const backoff = (failures: number) => Math.min(MAX_BACKOFF_MS, 2000 * 2 ** failures) + Math.random() * 1000;
-const wait = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener('abort', () => {
-      clearTimeout(timer);
-      resolve();
-    });
-  });
-
 async function readLines(response: Response, onLine: (data: unknown) => void) {
   const reader = (response.body as ReadableStream<Uint8Array>).getReader();
   const decoder = new TextDecoder();
@@ -81,11 +74,14 @@ export function useGameFeed(id: string): FeedState {
     (async () => {
       let failures = 0;
       while (!signal.aborted) {
+        await untilVisible(signal);
+        if (signal.aborted) return;
         // Each connection sends the game again from where it starts.
         feed = emptyFeed();
         let delay = 0;
+        const connection = whileVisible(signal);
         try {
-          const response = await fetch(`${BASE}/api/stream/game/${id}`, { signal });
+          const response = await fetch(`${BASE}/api/stream/game/${id}`, { signal: connection.signal });
           if (!response.ok || !response.body) throw new HttpError(response.status);
           await readLines(response, (line) => {
             feed = applyStreamLine(feed, line, Date.now());
@@ -106,6 +102,11 @@ export function useGameFeed(id: string): FeedState {
           delay = backoff(failures++);
         } catch (error) {
           if (signal.aborted) return;
+          // Hidden: closed on purpose. Reconnect, from the start of the game, when it is back.
+          if (connection.hidden()) {
+            failures = 0;
+            continue;
+          }
           const status = error instanceof HttpError ? error.status : 0;
           if (status === 404) {
             setState((old) => ({ ...old, status: 'missing' }));
@@ -113,8 +114,10 @@ export function useGameFeed(id: string): FeedState {
           }
           setState((old) => ({ ...old, status: old.feed.fens.length ? old.status : 'error' }));
           delay = status === 429 ? RATE_LIMIT_MS : backoff(failures++);
+        } finally {
+          connection.dispose();
         }
-        await wait(delay, signal);
+        await pause(delay, signal);
       }
     })();
     return () => controller.abort();
