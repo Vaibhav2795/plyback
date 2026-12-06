@@ -1,13 +1,17 @@
 'use client';
 
-// Opens the install drawer by itself after something useful happened, when nothing else is in the way.
+// Opens the install drawer by itself once someone has finished something (closed a reviewed game) or
+// comes back for another visit, never over a page they have just opened.
 import { useEffect, useRef } from 'react';
 import { anyOverlayOpen } from '@/components/ui/overlays';
 import { useReview } from '@/features/replay/ReviewProvider';
+import { useGameSession } from '@/state/GameSession';
 import { usePlayerSession } from '@/state/PlayerSession';
 import { allowedToShow, countVisit, showAutomatically, worthShowing } from './installStore';
 
 const DELAY_MS = 3000;
+/** On a return visit: time to look around first. */
+const RETURN_VISIT_DELAY_MS = 30_000;
 const RETRY_MS = 1000;
 /** How long to wait for the browser's install prompt before giving up. */
 const PROMPT_WAIT_TRIES = 20;
@@ -18,15 +22,16 @@ const isTyping = () => {
 };
 
 export function InstallPrompter() {
-  const { player, loading } = usePlayerSession();
+  const { loading } = usePlayerSession();
   const { review } = useReview();
+  const { open } = useGameSession();
   const blocked = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     blocked.current = !!loading;
   });
 
-  const trigger = () => {
+  const trigger = (delay = DELAY_MS) => {
     if (timer.current || !allowedToShow()) return;
     let waitedForPrompt = 0;
     const attempt = () => {
@@ -42,28 +47,32 @@ export function InstallPrompter() {
       }
       showAutomatically();
     };
-    timer.current = setTimeout(attempt, DELAY_MS);
+    timer.current = setTimeout(attempt, delay);
   };
   const triggerRef = useRef(trigger);
   useEffect(() => {
     triggerRef.current = trigger;
   });
 
-  // c) a second visit
+  // a) a return visit, after half a minute of looking around
   useEffect(() => {
-    if (countVisit() >= 2) triggerRef.current();
+    if (countVisit() >= 2) triggerRef.current(RETURN_VISIT_DELAY_MS);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);
-  // a) a player's overview finished loading
+  // b) a game was reviewed to the end and then closed: done with it, back to browsing.
+  // (Not when the analysis finishes: the Summary opens then, and the game is still being read.)
+  const analysed = useRef(false);
+  const done = !!review?.done;
   useEffect(() => {
-    if (player) triggerRef.current();
-  }, [player]);
-  // b) a game finished analysing
-  const analysed = !!review?.done;
+    if (done) analysed.current = true;
+  }, [done]);
+  const gameOpen = !!open;
   useEffect(() => {
-    if (analysed) triggerRef.current();
-  }, [analysed]);
+    if (gameOpen) return;
+    if (analysed.current) triggerRef.current();
+    analysed.current = false;
+  }, [gameOpen]);
   return null;
 }

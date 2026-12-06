@@ -20,7 +20,7 @@
   border-radius: 12px;
   background: var(--ink);
   color: var(--bg);
-  font-size: 14px;
+  font-size: var(--text-md);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
   animation: rise 0.18s ease-out;
 }
@@ -60,7 +60,7 @@
   background: none;
   color: inherit;
   opacity: 0.6;
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 .dismiss:hover {
   opacity: 1;

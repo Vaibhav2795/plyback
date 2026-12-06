@@ -2,9 +2,19 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  /* The edge shows only once content scrolls under the header; at the top it blends in. */
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.bar[data-scrolled] {
+  border-bottom-color: var(--line);
+}
+@media (prefers-contrast: more) {
+  .bar {
+    border-bottom-color: var(--line);
+  }
 }
 .inner {
   max-width: 1280px;
@@ -21,14 +31,14 @@
   align-items: center;
   gap: 10px;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--text-lg);
   letter-spacing: -0.01em;
   background: none;
   border: 0;
   padding: 0;
 }
 .logo {
-  font-size: 21px;
+  font-size: var(--text-xl);
   font-weight: 800;
   letter-spacing: -0.055em;
   line-height: 1;
@@ -46,13 +56,19 @@
   background-clip: text;
 }
 .nav {
-  margin-left: auto;
+  margin-left: 18px;
   display: flex;
   gap: 4px;
 }
-.nav a,
-.nav button {
-  font-size: 13.5px;
+/* The search (when shown) and the theme switch, pinned to the right. */
+.end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.nav a {
+  font-size: var(--text-sm);
   color: var(--mute);
   text-decoration: none;
   padding: 6px 10px;
@@ -60,9 +76,11 @@
   border: 0;
   background: none;
 }
-.nav a:hover,
-.nav button:hover {
+.nav a:hover {
   color: var(--ink);
+}
+.nav a:active {
+  background: var(--card2);
 }
 .nav a[aria-current='page'] {
   color: var(--ink);
@@ -71,37 +89,92 @@
 .phone {
   display: none;
 }
+/* An action, so a button; quiet beside the search's Analyse. */
+.paste {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* Narrower windows: the icon alone, so the header stays on one row. */
+@media (max-width: 1199px) {
+  .paste {
+    padding: 0;
+  }
+  .pasteLabel {
+    display: none;
+  }
+}
+.paste:hover {
+  background: var(--card2);
+}
+.paste:active {
+  transform: scale(0.97);
+}
+/* Install (when the browser can) and the theme switch. */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--mute);
+}
+.iconButton:hover {
+  color: var(--ink);
+  background: var(--card2);
+}
 /* The dark-mode switch: a small monochrome track with a sliding knob. */
-.nav button.themeSwitch {
+.themeSwitch {
   position: relative;
-  align-self: center;
-  width: 34px;
-  height: 20px;
-  margin-left: 8px;
+  flex: none;
+  width: 38px;
+  height: 22px;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--card2);
   cursor: pointer;
 }
+/* The knob carries a sun or a moon, so the switch says what it does. */
 .knob {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 14px;
-  height: 14px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--mute);
+  color: var(--bg);
   transition: transform 0.15s ease-out;
 }
 .themeSwitch[aria-checked='true'] .knob {
-  transform: translateX(14px);
+  transform: translateX(16px);
   background: var(--ink);
 }
-.nav button.themeSwitch:hover {
+.themeSwitch:hover {
   border-color: var(--mute);
 }
-.nav button.themeSwitch:focus-visible {
+.themeSwitch:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -113,40 +186,78 @@
 .search {
   display: contents;
 }
+/* The phone menu: grouped rows on rounded cards, like a settings list. */
 .menu {
   display: grid;
-  margin: 0 -20px;
-  border-top: 1px solid var(--line);
+  gap: 12px;
 }
-/* Text-only rows, 52px tall, with hairline separators. */
-.menu > button,
-.menu > a,
-.menu > span,
-.menu > .appearance {
-  min-height: 52px;
+.group {
+  display: grid;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  overflow: hidden;
+}
+.group:empty {
+  display: none;
+}
+.group > button,
+.group > a,
+.group > span,
+.group > .appearance {
+  position: relative;
+  min-height: 50px;
   display: flex;
   align-items: center;
-  padding: 0 20px;
+  gap: 12px;
+  padding: 0 14px;
   border: 0;
-  border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: none;
   text-align: left;
-  font-size: 15px;
+  font-size: var(--text-lg);
   font-weight: 500;
   color: var(--ink);
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.menu > button:active,
-.menu > a:active {
-  background: var(--card2);
+/* Hairlines between rows, starting after the icon, as on iOS. */
+.group > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 54px;
+  right: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
 }
-.menu > :last-child {
-  border-bottom: 0;
+.group > button:active,
+.group > a:active {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.rowIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+}
+.rowLabel {
+  flex: 1;
+}
+.rowEnd {
+  flex: none;
+  color: var(--mute);
+}
+.group > [aria-current='page'] {
+  font-weight: 600;
+}
+.group > [aria-current='page'] .rowEnd {
+  color: var(--ink);
 }
 .appearance {
   justify-content: space-between;
-  gap: 12px;
 }
 @media (max-width: 600px) {
   /* One row, 56px tall, clear of the notch, still sticky and blurred. */
@@ -160,7 +271,7 @@
     gap: 4px;
   }
   .nav,
-  .search {
+  .end {
     display: none;
   }
   .phone {
@@ -176,7 +287,7 @@
     padding: 0;
     border: 0;
     background: none;
-    font-size: 15px;
+    font-size: var(--text-lg);
     font-weight: 500;
     color: var(--ink);
   }

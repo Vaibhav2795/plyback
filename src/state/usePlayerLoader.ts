@@ -42,7 +42,15 @@ function gamesProgress({ done, total, count }: LoadProgress) {
   return { gamesLabel, percent: 15 + (total ? done / total : 1) * 75 };
 }
 
-const starting = (username: string, platform: Platform): LoadingPlayer => ({ username, platform, step: 'profile', profile: null, gamesLabel: '', gameCount: 0, percent: 3 });
+const starting = (username: string, platform: Platform): LoadingPlayer => ({
+  username,
+  platform,
+  step: 'profile',
+  profile: null,
+  gamesLabel: '',
+  gameCount: 0,
+  percent: 3,
+});
 
 interface Callbacks {
   current: LoadedPlayer | null;

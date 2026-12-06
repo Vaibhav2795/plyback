@@ -6,21 +6,33 @@
   background: var(--card2);
   color: var(--ink);
   font:
-    13px/1.5 ui-monospace,
+    var(--text-sm) / 1.5 ui-monospace,
     monospace;
   padding: 10px;
   resize: vertical;
+}
+/* Touch screens: 16px, or iOS zooms the whole page when the box is tapped. */
+@media (pointer: coarse) {
+  .pgn {
+    font-size: var(--text-lg);
+  }
 }
 .help {
   margin: 0;
 }
 .error {
   color: var(--L);
-  font-size: 14px;
+  font-size: var(--text-md);
   margin: 10px 0 0;
 }
 .actions {
   display: flex;
   gap: 8px;
   justify-content: flex-end;
+}
+/* Phones: a full-width button, like the home search. */
+@media (max-width: 600px) {
+  .actions > * {
+    flex: 1;
+  }
 }

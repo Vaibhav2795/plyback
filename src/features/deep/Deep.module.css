@@ -27,10 +27,10 @@
   background: var(--card);
   color: var(--ink);
   text-align: left;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
 }
 .depth span {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--mute);
 }
 .depth:hover:not(:disabled) {
@@ -48,7 +48,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .track {
   display: block;

@@ -32,7 +32,11 @@ export function PlayerBar({ side }: { side: Side }) {
       <span className={styles.name}>{player.username}</span>
       <span className={styles.rating}>{player.rating}</span>
       {material > 0 && <span className={styles.material}>+{material}</span>}
-      {accuracy != null && <span className={styles.pill}>{accuracy.toFixed(1)}</span>}
+      {accuracy != null && (
+        <span className={styles.pill} title="Accuracy">
+          {accuracy.toFixed(1)}%
+        </span>
+      )}
       {clock != null && <span className={cx(styles.clock, running && styles.running)}>{formatClock(clock)}</span>}
     </div>
   );

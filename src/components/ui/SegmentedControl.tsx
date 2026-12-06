@@ -7,6 +7,7 @@ import styles from './SegmentedControl.module.css';
 export interface Option<T extends string> {
   value: T;
   label: string;
+  disabled?: boolean;
 }
 
 interface Props<T extends string> {
@@ -37,6 +38,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
           ref={option.value === value ? active : undefined}
           type="button"
           aria-pressed={option.value === value}
+          disabled={option.disabled}
           onClick={() => onChange(option.value)}
         >
           {option.label}

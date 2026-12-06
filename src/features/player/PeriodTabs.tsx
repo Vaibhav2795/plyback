@@ -1,6 +1,6 @@
 'use client';
 
-import { TextToggle } from '@/components/ui/TextToggle';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { PERIOD_ORDER, PERIODS } from '@/lib/constants';
 import type { Period } from '@/types';
 
@@ -11,8 +11,8 @@ export interface PeriodTabsProps {
   className?: string;
 }
 
-/** 7D / 30D / 90D / All Time. */
+/** 7D / 30D / 90D / All Time: a boxed control, so it doesn't read as a second row of tabs. */
 export function PeriodTabs({ value, onChange, disabled, className }: PeriodTabsProps) {
   const options = PERIOD_ORDER.map((period) => ({ value: period, label: PERIODS[period].button, disabled }));
-  return <TextToggle label="Period" className={className} options={options} value={value} onChange={onChange} />;
+  return <SegmentedControl label="Period" className={className} options={options} value={value} onChange={onChange} />;
 }

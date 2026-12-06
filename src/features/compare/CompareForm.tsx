@@ -1,10 +1,16 @@
 import { Button } from '@/components/ui/Button';
-import { Input, Select } from '@/components/ui/Field';
-import text from '@/components/ui/text.module.css';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { Input } from '@/components/ui/Field';
 import { SITE_NAMES } from '@/lib/constants';
 import type { Platform } from '@/types';
 import type { Side } from './types';
 import styles from './Compare.module.css';
+
+// The same site picker as the home page search.
+const SITES: { value: Platform; label: string }[] = [
+  { value: 'chesscom', label: SITE_NAMES.chesscom },
+  { value: 'lichess', label: SITE_NAMES.lichess },
+];
 
 interface FieldProps {
   side: Side;
@@ -17,10 +23,7 @@ interface FieldProps {
 function PlayerField({ side, placeholder, label, siteLabel, onChange }: FieldProps) {
   return (
     <div className={styles.field}>
-      <Select aria-label={siteLabel} value={side.platform} onChange={(e) => onChange({ ...side, platform: e.target.value as Platform })}>
-        <option value="chesscom">{SITE_NAMES.chesscom}</option>
-        <option value="lichess">{SITE_NAMES.lichess}</option>
-      </Select>
+      <Dropdown label={siteLabel} options={SITES} value={side.platform} onChange={(platform) => onChange({ ...side, platform })} />
       <Input
         placeholder={placeholder}
         aria-label={label}
@@ -52,9 +55,9 @@ export function CompareForm({ a, b, onChange, onSubmit }: Props) {
       }}
     >
       <PlayerField side={a} placeholder="Your username" label="First player" siteLabel="First player's site" onChange={(next) => onChange(next, b)} />
-      <span className={text.small}>vs</span>
+      <span className={styles.versus}>vs</span>
       <PlayerField side={b} placeholder="Friend's username" label="Second player" siteLabel="Second player's site" onChange={(next) => onChange(a, next)} />
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="primary" className={styles.submit}>
         Compare
       </Button>
     </form>

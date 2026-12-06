@@ -1,49 +1,42 @@
+import { ArrowRight, Repeat, Target, Users, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
 import styles from './Home.module.css';
 
 interface Feature {
+  icon: LucideIcon;
   title: string;
   description: string;
-  /** Shorter wording for phones. */
-  short: [title: string, description: string];
 }
 
+// What the headline and the line under it don't already say.
 const FEATURES: Feature[] = [
-  {
-    title: 'Move-by-move replay',
-    description: 'Every move rated, with accuracy and the turning points.',
-    short: ['Replay', 'Every move rated, every turning point found.'],
-  },
-  {
-    title: 'Plain-English coaching',
-    description: 'What went wrong, what to play instead, and why.',
-    short: ['Coaching', 'Why it went wrong, and what to play instead.'],
-  },
-  {
-    title: 'Your patterns',
-    description: 'Recurring mistakes, your opening tree and stats across all your recent games.',
-    short: ['Patterns', 'The mistakes you keep making, across all your games.'],
-  },
+  { icon: Target, title: 'Find it yourself', description: 'Stop at your mistakes and look for the better move before it’s shown.' },
+  { icon: Repeat, title: 'Your habits', description: 'The mistakes you keep repeating, across your recent games.' },
+  { icon: Users, title: 'You vs a friend', description: 'Ratings, openings, accuracy and your head-to-head record, side by side.' },
 ];
+
+/** A finished review of a real game, opened from the player's side. */
+const EXAMPLE_HREF = '/r/c/roadto1204/2026/11/188373229226?side=b';
 
 export function FeatureList() {
   return (
     <div className={styles.featureBlock}>
       <ul className={styles.features}>
-        {FEATURES.map(({ title, description, short }) => (
+        {FEATURES.map(({ icon: Icon, title, description }) => (
           <li key={title}>
+            <span className={styles.featureIcon} aria-hidden="true">
+              <Icon size={18} strokeWidth={1.75} />
+            </span>
             <span className={styles.featureText}>
-              <b>
-                <span className={styles.long}>{title}</span>
-                <span className={styles.short}>{short[0]}</span>
-              </b>
-              <span>
-                <span className={styles.long}>{description}</span>
-                <span className={styles.short}>{short[1]}</span>
-              </span>
+              <b>{title}</b>
+              <span>{description}</span>
             </span>
           </li>
         ))}
       </ul>
+      <Link className={styles.example} href={EXAMPLE_HREF}>
+        See an example review <ArrowRight size={14} aria-hidden="true" />
+      </Link>
     </div>
   );
 }

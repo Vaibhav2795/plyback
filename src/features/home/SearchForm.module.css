@@ -31,13 +31,13 @@
   height: 100%;
   border-radius: 12px;
   padding: 0 14px;
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 .hero .user {
   flex: 1 1 180px;
   width: 220px;
   min-height: 52px;
-  font-size: 16px;
+  font-size: var(--text-lg);
   border-radius: 12px;
   padding: 0 16px;
 }
@@ -58,7 +58,7 @@
 .sheet .submit {
   width: 100%;
   min-height: 52px;
-  font-size: 16px;
+  font-size: var(--text-lg);
   border-radius: 12px;
 }
 @media (max-width: 600px) {
@@ -81,7 +81,7 @@
   .hero .toggle button,
   .sheet .toggle button {
     min-height: 44px;
-    font-size: 14px;
+    font-size: var(--text-md);
   }
   .hero .user,
   .hero .submit {

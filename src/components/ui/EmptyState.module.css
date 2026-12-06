@@ -6,7 +6,7 @@
   gap: 8px;
 }
 .empty b {
-  font-size: 16px;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 .empty p {

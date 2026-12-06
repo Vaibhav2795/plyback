@@ -50,7 +50,7 @@ export function MainTabs() {
   };
 
   return (
-    <nav ref={row} className={styles.tabs} {...listProps} aria-label="Sections">
+    <nav ref={row} className={`${styles.tabs} scroll-fade`} {...listProps} aria-label="Sections">
       {playerTabs.map(({ key, label: name }) => (
         <button key={key} {...buttonProps(key)}>
           {name}

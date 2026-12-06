@@ -1,6 +1,7 @@
 'use client';
 
-// The desktop "Install app" link, and removing the old offline service worker.
+// The desktop "Install app" button, and removing the old offline service worker.
+import { Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { useIsClient } from '@/hooks/useStoredState';
@@ -8,7 +9,8 @@ import { track } from '@/lib/analytics';
 import { isIos } from './environment';
 import { markInstalled, useInstalled, useInstallPrompt } from './installStore';
 
-export function InstallLink() {
+/** An icon button, shown only where this browser can install the app (Chrome, Edge) or explain how (Safari on iOS). */
+export function InstallLink({ className }: { className?: string }) {
   const isClient = useIsClient();
   const prompt = useInstallPrompt();
   const installed = useInstalled();
@@ -26,8 +28,8 @@ export function InstallLink() {
   };
   return (
     <>
-      <button type="button" onClick={install}>
-        Install app
+      <button type="button" className={className} aria-label="Install app" title="Install app" onClick={install}>
+        <Download size={18} strokeWidth={2} aria-hidden="true" />
       </button>
       {help && (
         <Modal title="Install Plyback" onClose={() => setHelp(false)} closeOnEscape={false}>

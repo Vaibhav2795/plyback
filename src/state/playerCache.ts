@@ -2,6 +2,7 @@
 // site and username. Asking again while a download is running joins it (the player page and a
 // second click never fetch twice); asking again later is instant until the entry goes stale.
 import { fetchPlayerInfo, GameLibrary, type LoadProgress, type PeriodGames, type PlayerInfo } from '@/lib/api/playerData';
+import { GamesDownloadError } from '@/lib/api/http';
 import { DEFAULT_PERIOD } from '@/lib/constants';
 import type { Platform, PlayerProfile } from '@/types';
 
@@ -64,7 +65,11 @@ export function loadCachedPlayer(
       const info = await fetchInfo(username, platform, controller.signal);
       tell({ step: 'games', profile: info.profile });
       const library = new GameLibrary(username, platform, info.archives);
-      const data = await library.load(DEFAULT_PERIOD, (progress) => tell({ step: 'months', progress }), controller.signal);
+      const data = await library
+        .load(DEFAULT_PERIOD, (progress) => tell({ step: 'months', progress }), controller.signal)
+        .catch((error: unknown) => {
+          throw new GamesDownloadError(error);
+        });
       return { info, library, data };
     })().then(
       (value) => {

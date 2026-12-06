@@ -37,9 +37,12 @@ export function GameFilters({ filters, speeds, onChange }: Props) {
         value={filters.query}
         onChange={(e) => onChange({ query: e.target.value })}
       />
-      <SegmentedControl label="Time control" options={speedOptions} value={filters.speed} onChange={(speed) => onChange({ speed })} />
-      <SegmentedControl label="Result" options={RESULTS} value={filters.result as ''} onChange={(result) => onChange({ result })} />
-      <SegmentedControl label="Colour" options={COLOURS} value={filters.colour as ''} onChange={(colour) => onChange({ colour })} />
+      {/* On phones the three share one row that scrolls sideways, instead of three rows. */}
+      <div className={`${styles.groups} scroll-fade`}>
+        <SegmentedControl label="Time control" options={speedOptions} value={filters.speed} onChange={(speed) => onChange({ speed })} />
+        <SegmentedControl label="Result" options={RESULTS} value={filters.result as ''} onChange={(result) => onChange({ result })} />
+        <SegmentedControl label="Colour" options={COLOURS} value={filters.colour as ''} onChange={(colour) => onChange({ colour })} />
+      </div>
     </div>
   );
 }

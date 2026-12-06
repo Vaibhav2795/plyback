@@ -6,7 +6,9 @@ import { Spinner } from '@/components/ui/Spinner';
 import { reasons } from '@/lib/analysis/explain';
 import { formatEval } from '@/lib/analysis/winPercent';
 import { lineToSan } from '@/lib/chess/moves';
+import { ArrowKey } from '../Arrows';
 import { useReview } from '../ReviewProvider';
+import { LIVE_COLOUR } from '../state/derive';
 import type { LiveAnalysis, LiveLine } from '../state/useLiveLines';
 import styles from './EngineLines.module.css';
 
@@ -20,7 +22,14 @@ function Line({ fen, line, rank, finished }: { fen: string; line: LiveLine; rank
       <div className={styles.top}>
         <span className={cx(styles.score, line.cp >= 0 ? styles.white : styles.black)}>{formatEval(line)}</span>
         <span>
-          <span className={styles.move}>{first}</span> <span className={styles.rest}>{rest.join(' ')}</span>
+          <span className={styles.move}>{first}</span>
+          {rank === 0 && finished && (
+            <>
+              {' '}
+              <ArrowKey colour={LIVE_COLOUR} label="The blue arrow on the board" />
+            </>
+          )}{' '}
+          <span className={styles.rest}>{rest.join(' ')}</span>
         </span>
       </div>
       {why.length > 0 && (

@@ -21,7 +21,7 @@ export function TryChips() {
     <div className={styles.section}>
       <p className={styles.sectionLabel}>{removable ? 'Recent players' : 'Try'}</p>
       {/* A fresh row when suggestions give way to recent players, so sideways scroll-snap starts at the first chip. */}
-      <div key={removable ? 'recent' : 'try'} className={styles.chips}>
+      <div key={removable ? 'recent' : 'try'} className={`${styles.chips} scroll-fade`}>
         {entries.map((entry) => {
           const lichess = entry.startsWith('lichess:');
           const username = lichess ? entry.slice(8) : entry;

@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PlayerTitle } from '@/components/ui/Labels';
 import { MiniBoard } from '@/components/ui/MiniBoard';
 import text from '@/components/ui/text.module.css';
-import { TextToggle } from '@/components/ui/TextToggle';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { track } from '@/lib/analytics';
 import { isLive, type LiveTournament } from '@/lib/live/tournaments';
 import type { LiveGame } from '@/lib/live/types';
@@ -126,7 +126,9 @@ function EventCard({ t }: { t: LiveTournament }) {
   const reason = reasonLabel(t);
   return (
     <article className={cx(styles.card, styles.eventCard)}>
-      <h3 className={styles.eventName}>{t.name}</h3>
+      <h3 className={styles.eventName} title={t.name}>
+        {t.name}
+      </h3>
       <p className={styles.eventRound}>{isLive(t) ? t.round.name : `${(t.lastRound ?? t.round).name}${t.lastRound ? ' finished' : ''}`}</p>
       <p className={styles.eventStatus}>
         <Status t={t} />
@@ -156,7 +158,8 @@ export function Tournaments({ list, more }: { list: LiveTournament[]; more: numb
   const [first, ...rest] = shown;
   return (
     <div className={styles.tournaments}>
-      <TextToggle label="Filter tournaments" options={FILTERS} value={filter} onChange={setFilter} className={styles.chips} />
+      {/* A filter inside the Tournaments tab: boxed, so it doesn't read as a second row of tabs. */}
+      <SegmentedControl label="Filter tournaments" options={FILTERS} value={filter} onChange={setFilter} className={styles.chips} />
       {first ? (
         <>
           <TopEvent t={first} />

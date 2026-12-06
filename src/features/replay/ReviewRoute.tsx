@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GameNotFound } from '@/features/notFound/GameNotFound';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
 import { ReviewLoading } from './ReviewLoading';
-import { capitalize } from '@/lib/format';
+import { sharedSubtitle } from './sharedSubtitle';
 import type { SharedGame } from '@/lib/share/links';
 import { loadSharedGame } from '@/lib/share/loadShared';
 import { reviewTarget, sameTarget, targetPath, type ReviewTarget } from '@/lib/share/reviewLinks';
@@ -65,7 +65,7 @@ export function ReviewRoute({ target, side, ply }: { target: ReviewTarget; side:
       .then((game) => {
         if (!wanted) return;
         const record = toRecord(game, perspective(game, target, side));
-        latest.current.openStandalone(record, 'import', `Shared game · ${capitalize(record.timeClass)}`, { ply, panel: ply ? 'analysis' : undefined });
+        latest.current.openStandalone(record, 'import', sharedSubtitle(record), { ply, panel: ply ? 'analysis' : undefined });
         setState({ opening: false, error: '' });
       })
       .catch((error: Error) => {

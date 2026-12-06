@@ -19,7 +19,8 @@ test('the address bar at move 24 opens the same position in a new tab', async ({
 
   // A shared link: the review opens at its own address.
   await page.goto('/r/c/demo_player/2026/10/1049');
-  await expect(page.getByRole('tab', { name: /^Replay · vs/ })).toHaveAttribute('aria-selected', 'true');
+  // A shared game opens on its own, with no tab row.
+  await expect(page.getByRole('heading', { name: 'rival_two vs demo_player' })).toBeVisible();
   await expect(page).toHaveURL(/\/r\/c\/demo_player\/2026\/10\/1049(\?side=b)?$/);
   // The replay screen loads just after its tab appears; wait for it before using the keyboard.
   await expect(page.getByRole('button', { name: 'Next move' })).toBeVisible();
@@ -36,7 +37,7 @@ test('the address bar at move 24 opens the same position in a new tab', async ({
   const other = await context.newPage();
   other.on('pageerror', (error) => errors.push(error.message));
   await other.goto(copied);
-  await expect(other.getByRole('tab', { name: /^Replay · vs/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(other.getByRole('button', { name: 'Next move' })).toBeVisible();
   await expect(other.locator('[aria-current="step"]')).toHaveText(here.move);
   expect(await position(other)).toEqual(here);
 
@@ -51,7 +52,7 @@ test('plyback.xyz/{Lichess id} opens that game as a review', async ({ page, cont
   await mockApi(context);
   await page.goto('/demo0000');
   await expect(page).toHaveURL('/r/l/demo0000');
-  await expect(page.getByRole('tab', { name: /^Replay · vs/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: 'Next move' })).toBeVisible();
   await page.goto('/demo0000/black');
   await expect(page).toHaveURL(/\/r\/l\/demo0000\?side=b/);
   // Not a Lichess id: the normal 404.

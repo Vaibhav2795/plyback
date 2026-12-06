@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HomeScreen } from '@/features/home/HomeScreen';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
 import { ReviewLoading } from './ReviewLoading';
-import { capitalize } from '@/lib/format';
+import { sharedSubtitle } from './sharedSubtitle';
 import { parseShare } from '@/lib/share/links';
 import { loadSharedGame } from '@/lib/share/loadShared';
 import { savedGames } from '@/lib/savedGames';
@@ -44,7 +44,7 @@ function useSharedLink() {
         if (!wanted) return;
         loaded.address = location.href;
         const record = toRecord(game, game[shared.side].username);
-        latest.current.openStandalone(record, 'import', `Shared game · ${capitalize(record.timeClass)}`, { ply: shared.ply, panel: 'analysis' });
+        latest.current.openStandalone(record, 'import', sharedSubtitle(record), { ply: shared.ply, panel: 'analysis' });
         setState({ opening: false, error: '' });
       })
       .catch((error: Error) => {

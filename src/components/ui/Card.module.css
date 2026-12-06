@@ -8,7 +8,7 @@
   padding: 0;
 }
 .card h3 {
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
   margin: 0 0 14px;
 }
@@ -22,7 +22,7 @@
 }
 .header h3,
 .card .header h3 {
-  font-size: 14px;
+  font-size: var(--text-md);
   margin: 0;
 }
 @media (max-width: 600px) {

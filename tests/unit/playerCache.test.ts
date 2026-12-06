@@ -1,5 +1,6 @@
 // The shared player cache: one download per player, joined while running, reused afterwards.
 import { describe, expect, it, vi } from 'vitest';
+import { ApiError, GamesDownloadError } from '@/lib/api/http';
 import { cachedPlayer, forgetCachedPlayer, loadCachedPlayer, PLAYER_CACHE_MS } from '@/state/playerCache';
 import { validUsername } from '@/state/usePlayerLoader';
 
@@ -42,7 +43,12 @@ describe('the player cache', () => {
 
   it('reports the profile step to whoever is watching', async () => {
     const steps: string[] = [];
-    await loadCachedPlayer('watched', 'chesscom', (p) => steps.push(p.step), async () => info).promise;
+    await loadCachedPlayer(
+      'watched',
+      'chesscom',
+      (p) => steps.push(p.step),
+      async () => info,
+    ).promise;
     expect(steps[0]).toBe('games');
     forgetCachedPlayer('watched', 'chesscom');
   });
@@ -52,5 +58,16 @@ describe('usernames', () => {
   it('accepts what the sites allow and rejects the rest before asking them', () => {
     expect(['hikaru', 'Magnus_Carlsen', 'DrNykterstein', 'a-b', 'x1']).toSatisfy((names: string[]) => names.every(validUsername));
     expect(['a', 'two words', 'name!', 'x'.repeat(31), '']).toSatisfy((names: string[]) => names.every((n) => !validUsername(n)));
+  });
+
+  it('marks a failure after the profile loaded as a games download failure', async () => {
+    // Lichess answering 404 for the games, with the profile already found.
+    vi.stubGlobal('fetch', async () => new Response('{"error":"Not found"}', { status: 404 }));
+    const fetchInfo = vi.fn(async () => info);
+    const error = await loadCachedPlayer('found', 'lichess', undefined, fetchInfo).promise.catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GamesDownloadError);
+    expect((error as GamesDownloadError).reason).toBeInstanceOf(ApiError);
+    expect(cachedPlayer('found', 'lichess')).toBeNull();
+    vi.unstubAllGlobals();
   });
 });

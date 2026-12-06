@@ -9,7 +9,7 @@
   border: 1px solid var(--line);
 }
 .link {
-  font-size: 13px;
+  font-size: var(--text-sm);
   width: 100%;
 }
 .targets a {

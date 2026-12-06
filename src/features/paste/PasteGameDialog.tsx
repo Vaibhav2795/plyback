@@ -1,12 +1,15 @@
 'use client';
 
-import { Modal } from '@/components/ui/Modal';
+import { Sheet } from '@/components/ui/Sheet';
+import { closeSheet } from '@/components/ui/overlays';
 import { PasteGameForm } from './PasteGameForm';
+import { PASTE_SHEET } from './sheet';
 
-export default function PasteGameDialog({ onClose }: { onClose: () => void }) {
+/** "Replay any game": a bottom sheet on phones, like the menu and search; a centred dialog elsewhere. */
+export default function PasteGameDialog() {
   return (
-    <Modal title="Replay any game" onClose={onClose}>
-      <PasteGameForm onDone={onClose} />
-    </Modal>
+    <Sheet name={PASTE_SHEET} title="Replay any game">
+      <PasteGameForm onDone={() => closeSheet(PASTE_SHEET)} />
+    </Sheet>
   );
 }

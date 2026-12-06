@@ -26,12 +26,44 @@
   --blunder: #e0362c;
   --forced: #7b8794;
   --r: 12px;
+  /* One type scale, in rem so text follows the browser's font-size setting (16px by default). */
+  --text-3xs: 0.625rem; /* 10 */
+  --text-2xs: 0.6875rem; /* 11 */
+  --text-xs: 0.75rem; /* 12 */
+  --text-sm: 0.8125rem; /* 13 */
+  --text-md: 0.875rem; /* 14: body */
+  --text-lg: 1rem; /* 16 */
+  --text-xl: 1.25rem; /* 20 */
+  --text-2xl: 1.5rem; /* 24 */
+  --text-3xl: 1.75rem; /* 28 */
+  --text-4xl: 2.125rem; /* 34 */
+  /* Floating chrome (header, sticky bars, the Ko-fi button): see-through with a blur. */
+  --glass: color-mix(in srgb, var(--bg) 92%, transparent);
+  --glass-blur: blur(12px);
   --g1: light-dark(rgba(99, 102, 241, 0.22), rgba(99, 102, 241, 0.24));
   --g2: light-dark(rgba(20, 184, 166, 0.18), rgba(20, 184, 166, 0.13));
   --g3: light-dark(rgba(236, 72, 153, 0.13), rgba(168, 85, 247, 0.14));
 }
 :root[data-theme='light'] {
   color-scheme: light;
+}
+/* "Reduce transparency": solid cards and chrome, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --card: light-dark(#ffffff, #111114);
+    --glass: var(--bg);
+    --glass-blur: none;
+  }
+}
+/* "Increase contrast": solid surfaces, stronger lines and secondary text. */
+@media (prefers-contrast: more) {
+  :root {
+    --card: light-dark(#ffffff, #111114);
+    --glass: var(--bg);
+    --glass-blur: none;
+    --line: #71717a;
+    --mute: light-dark(#3f3f46, #d4d4d8);
+  }
 }
 * {
   box-sizing: border-box;
@@ -46,7 +78,7 @@ body {
   min-height: 100vh;
   color: var(--ink);
   font:
-    14px/1.5 'Inter Variable',
+    var(--text-md) / 1.5 'Inter Variable',
     Inter,
     system-ui,
     -apple-system,
@@ -89,11 +121,11 @@ h3 {
   letter-spacing: -0.01em;
 }
 h2 {
-  font-size: 20px;
+  font-size: var(--text-xl);
   font-weight: 700;
 }
 h3 {
-  font-size: 15px;
+  font-size: var(--text-lg);
   font-weight: 700;
   margin-bottom: 10px;
 }
@@ -109,4 +141,40 @@ button {
 :focus-visible {
   outline: 3px solid var(--acc);
   outline-offset: 2px;
+}
+
+/* Rows that scroll sideways fade at an edge only while there is more that way, so it's clear they
+   scroll. Driven by the row's own scroll position; rows that fit, and browsers without
+   scroll-linked animations, show no fade. Add the class next to the row's own. */
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-fade {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    animation: scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@keyframes scroll-fade {
+  0% {
+    --fade-start: 0px;
+    --fade-end: 32px;
+  }
+  8%,
+  92% {
+    --fade-start: 32px;
+    --fade-end: 32px;
+  }
+  100% {
+    --fade-start: 32px;
+    --fade-end: 0px;
+  }
 }

@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef } from 'react';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { cx } from '@/components/ui/cx';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { Input } from '@/components/ui/Field';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -18,7 +19,7 @@ import { useListHeight } from './useListHeight';
 import styles from './TopPlayers.module.css';
 
 function useSelection() {
-  const { boards, categories, error } = useLeaderboards();
+  const { boards, categories, error, retry } = useLeaderboards();
   const [wantedCategory, setCategory] = useSessionState('tops.category', 'live_blitz');
   const [query, setQuery] = useSessionState('tops.query', '');
   const [chosen, setChosen] = useSessionState<string | null>('tops.player', null);
@@ -33,7 +34,7 @@ function useSelection() {
     setShown(LEADERBOARD_PAGE);
   };
   const more = useCallback(() => setShown((n) => n + LEADERBOARD_PAGE), [setShown]);
-  return { boards, categories, error, category, players, selected, query, setQuery, shown, more, setChosen, changeCategory };
+  return { boards, categories, error, retry, category, players, selected, query, setQuery, shown, more, setChosen, changeCategory };
 }
 
 export default function TopPlayers() {
@@ -65,7 +66,8 @@ export default function TopPlayers() {
           <h2>Top players</h2>
           <p className={text.small}>Live Chess.com leaderboard. Pick a player to see their latest games, then replay any of them.</p>
         </div>
-        <div className={styles.tools}>
+        {/* The search and categories only once there's a leaderboard to search. */}
+        <div className={styles.tools} hidden={!top.categories.length}>
           <Input
             type="search"
             className={styles.search}
@@ -74,33 +76,56 @@ export default function TopPlayers() {
             value={top.query}
             onChange={(e) => top.setQuery(e.target.value)}
           />
-          <SegmentedControl label="Leaderboard" className={styles.categories} options={top.categories} value={top.category} onChange={top.changeCategory} />
+          <SegmentedControl
+            label="Leaderboard"
+            className={`${styles.categories} scroll-fade`}
+            options={top.categories}
+            value={top.category}
+            onChange={top.changeCategory}
+          />
         </div>
       </div>
       <ErrorBoundary area="the leaderboard">
-        <div className={styles.grid} ref={grid}>
-          {top.players.length && top.selected ? (
-            <Leaderboard players={top.players} query={top.query} selected={top.selected} shown={top.shown} onSelect={select} onMore={top.more} listRef={list} />
-          ) : (
-            <Card flush className={styles.players} ref={list}>
-              {(top.error || top.boards) && <p className={cx(text.small, styles.message)}>{top.error || 'No leaderboard data.'}</p>}
-            </Card>
-          )}
-          {top.players.length > 0 && top.selected && (
-            <PlayerPills
-              players={top.players.filter((p) => !top.query.trim() || `${p.username} ${p.name ?? ''}`.toLowerCase().includes(top.query.trim().toLowerCase()))}
-              selected={top.selected}
-              onSelect={select}
-            />
-          )}
-          <div ref={games}>
-            {top.selected ? (
-              <PlayerGames key={top.selected} username={top.selected} player={top.players.find((p) => p.username === top.selected)} />
+        {top.error || (top.boards && !top.players.length) ? (
+          <EmptyState title={top.error ? "Couldn't load the leaderboard" : 'No leaderboard data'}>
+            {top.error && <p className={text.small}>{top.error}</p>}
+            <div>
+              <Button size="small" onClick={top.retry}>
+                Try again
+              </Button>
+            </div>
+          </EmptyState>
+        ) : (
+          <div className={styles.grid} ref={grid}>
+            {top.players.length && top.selected ? (
+              <Leaderboard
+                players={top.players}
+                query={top.query}
+                selected={top.selected}
+                shown={top.shown}
+                onSelect={select}
+                onMore={top.more}
+                listRef={list}
+              />
             ) : (
-              <Card flush />
+              <Card flush className={styles.players} ref={list} />
             )}
+            {top.players.length > 0 && top.selected && (
+              <PlayerPills
+                players={top.players.filter((p) => !top.query.trim() || `${p.username} ${p.name ?? ''}`.toLowerCase().includes(top.query.trim().toLowerCase()))}
+                selected={top.selected}
+                onSelect={select}
+              />
+            )}
+            <div ref={games}>
+              {top.selected ? (
+                <PlayerGames key={top.selected} username={top.selected} player={top.players.find((p) => p.username === top.selected)} />
+              ) : (
+                <Card flush />
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </ErrorBoundary>
     </section>
   );

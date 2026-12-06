@@ -4,11 +4,12 @@
 // they come in. Follows the newest move until you step back; "Live" returns to it.
 import { compressToEncodedURIComponent } from 'lz-string';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { cx } from '@/components/ui/cx';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ClassBadge, PlayerTitle } from '@/components/ui/Labels';
 import { MiniBoard } from '@/components/ui/MiniBoard';
+import moveTable from '@/components/ui/MoveTable.module.css';
 import { Spinner } from '@/components/ui/Spinner';
 import text from '@/components/ui/text.module.css';
 import { formatEval, winPercent } from '@/lib/analysis/winPercent';
@@ -18,6 +19,8 @@ import type { Outcome } from '@/lib/chess/termination';
 import { feedOutcome, feedPgn, plyOfFen, type Feed } from '@/lib/live/feed';
 import type { LivePlayer } from '@/lib/live/types';
 import type { EngineEval, ReviewedMove } from '@/types';
+import { bookDividerText } from '../broadcast/parts';
+import { lastBookMove } from '../broadcast/useBroadcastGame';
 import { moveNumberOf, ResultBlock, ResultTag } from '../GameResult';
 import { LiveClock } from '../LiveClock';
 import { LIVE_DEPTH, useLiveEvals } from './useLiveEvals';
@@ -25,6 +28,8 @@ import type { FeedState } from './useFeed';
 import styles from './LiveGame.module.css';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+/** The ratings worth a badge in the list: the ones that change the game. The rest are plain moves. */
+const MARKED = new Set(['inaccuracy', 'mistake', 'blunder']);
 
 /** Half-moves before the first position shown (0 unless the moves start mid-game). */
 const firstPly = (feed: Feed) => (feed.fens.length ? plyOfFen(feed.fens[0]) : 0);
@@ -81,37 +86,62 @@ function Verdict({ feed, index, rated, evals }: { feed: Feed; index: number; rat
 
 function Moves({ feed, rated, index, onSelect }: { feed: Feed; rated: (ReviewedMove | null)[]; index: number; onSelect: (index: number) => void }) {
   const list = useRef<HTMLOListElement>(null);
-  // Keeps the current move in view by scrolling the list only, never the page.
+  // Keeps the current move in view by scrolling the list only, never the page. Again whenever the
+  // list changes height: it takes the board column's height, which settles after the board loads.
   useEffect(() => {
     const box = list.current;
-    const current = box?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (!box || !current) return;
-    const top = current.offsetTop;
-    if (top < box.scrollTop || top + current.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 2;
+    if (!box) return;
+    const reveal = () => {
+      const current = box.querySelector<HTMLElement>('[aria-current="true"]');
+      if (!current) return;
+      const top = current.offsetTop;
+      if (top < box.scrollTop || top + current.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 2;
+    };
+    reveal();
+    const resized = new ResizeObserver(reveal);
+    resized.observe(box);
+    return () => resized.disconnect();
   }, [index, feed.moves.length]);
   // Rows are full moves; a list starting on Black's move begins with an empty White cell.
   const offset = firstPly(feed);
   const rows: number[] = [];
   for (let i = -(offset % 2); i < feed.moves.length; i += 2) rows.push(i);
+  // Book moves are muted with no badge; one divider follows the row with the last of them, once
+  // the game has left book (as on broadcasts).
+  const lastBook = lastBookMove(rated);
+  const leftBook = lastBook >= 0 && !!rated[lastBook + 1];
+  const dividerRow = leftBook ? rows.find((i) => i + 1 >= lastBook) : undefined;
   const cell = (i: number) => {
     const move = feed.moves[i];
     if (!move) return <span />;
-    const rating = rated[i];
+    const kind = rated[i]?.classification;
     return (
-      <button type="button" className={styles.move} aria-current={index === i + 1} onClick={() => onSelect(i + 1)}>
+      <button
+        type="button"
+        className={cx(moveTable.move, kind === 'book' && moveTable.bookMove)}
+        aria-current={index === i + 1}
+        onClick={() => onSelect(i + 1)}
+      >
         {move.san}
-        {rating && !['good', 'excellent'].includes(rating.classification) && <ClassBadge kind={rating.classification} flat />}
+        {kind && MARKED.has(kind) && <ClassBadge kind={kind} flat />}
       </button>
     );
   };
   return (
     <ol className={styles.moves} ref={list} aria-label="Moves">
       {rows.map((i) => (
-        <li key={i}>
-          <span className={styles.number}>{Math.floor((offset + i) / 2) + 1}.</span>
-          {cell(i)}
-          {cell(i + 1)}
-        </li>
+        <Fragment key={i}>
+          <li>
+            <span className={moveTable.number}>{Math.floor((offset + i) / 2) + 1}.</span>
+            {cell(i)}
+            {cell(i + 1)}
+          </li>
+          {dividerRow === i && (
+            <li className={moveTable.bookDivider} role="separator">
+              <span>{bookDividerText({ last: lastBook + offset, opening: null })}</span>
+            </li>
+          )}
+        </Fragment>
       ))}
     </ol>
   );
@@ -173,25 +203,15 @@ export function LiveGameView({ state, url: fallbackUrl, reviewPath }: Props) {
         <Link href="/live" className={styles.back}>
           ‹ Live games
         </Link>
-        <div className={styles.headRow}>
-          <div className={styles.headText}>
-            <h1 className={styles.title}>
-              {feed.white.name} <span className={text.mute}>vs</span> {feed.black.name}
-            </h1>
-            <p className={styles.meta}>
-              {[feed.title, feed.timeControl].filter(Boolean).join(' · ')}
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                Watch on lichess.org ↗
-              </a>
-            </p>
-          </div>
-          <ResultBlock
-            outcome={outcome}
-            names={{ w: feed.white.name, b: feed.black.name }}
-            move={moveNumberOf(firstPly(feed) + feed.moves.length)}
-            connecting={status === 'connecting'}
-          />
-        </div>
+        <h1 className={styles.title}>
+          {feed.white.name} <span className={text.mute}>vs</span> {feed.black.name}
+        </h1>
+        <p className={styles.meta}>
+          {[feed.title, feed.timeControl].filter(Boolean).join(' · ')}
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            Watch on lichess.org ↗
+          </a>
+        </p>
       </div>
       <div className={styles.layout}>
         <div className={styles.boardColumn}>
@@ -231,6 +251,15 @@ export function LiveGameView({ state, url: fallbackUrl, reviewPath }: Props) {
           </div>
         </div>
         <aside className={styles.panel}>
+          {/* The game's state (● Live · move 16, or the result) heads the panel it describes. */}
+          <div className={styles.status}>
+            <ResultBlock
+              outcome={outcome}
+              names={{ w: feed.white.name, b: feed.black.name }}
+              move={moveNumberOf(firstPly(feed) + feed.moves.length)}
+              connecting={status === 'connecting'}
+            />
+          </div>
           <div className={styles.engine}>
             <span className={styles.evalNumber}>{formatEval(evaluation) || '…'}</span>
             <span className={text.small}>

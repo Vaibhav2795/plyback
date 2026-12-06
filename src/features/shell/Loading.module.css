@@ -20,10 +20,10 @@
 }
 .player b {
   display: block;
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 .player .small {
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   color: var(--mute);
 }
 .steps {
@@ -32,7 +32,7 @@
   padding: 0;
   display: grid;
   gap: 12px;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .steps li {
   display: grid;
@@ -68,7 +68,7 @@
   }
 }
 .value {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--mute);
   font-variant-numeric: tabular-nums;
 }
@@ -76,7 +76,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--mute);
   font-variant-numeric: tabular-nums;
 }
@@ -97,5 +97,5 @@
 .card .cancel {
   justify-self: start;
   min-height: 36px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }

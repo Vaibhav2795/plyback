@@ -71,7 +71,7 @@ export function MoveStrip({ review }: { review: Review }) {
       >
         ‹
       </button>
-      <ol ref={list} className={styles.moves} aria-label="Moves">
+      <ol ref={list} className={`${styles.moves} scroll-fade`} aria-label="Moves">
         {review.moves.map((move, i) => (
           <Move
             key={i}

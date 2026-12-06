@@ -17,7 +17,7 @@
 .counts {
   display: none;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--mute);
   font-variant-numeric: tabular-nums;
 }

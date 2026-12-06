@@ -5,13 +5,21 @@
 }
 .page h1 {
   margin: 0 0 10px;
-  font-size: 28px;
+  font-size: var(--text-3xl);
   font-weight: 600;
   letter-spacing: -0.02em;
 }
+/* Even lines, so a long name doesn't leave one word on its own. */
+.balanced {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.site {
+  color: var(--mute);
+}
 .page p {
   margin: 0 0 24px;
-  font-size: 15px;
+  font-size: var(--text-lg);
   line-height: 1.5;
   color: var(--mute);
 }
@@ -20,7 +28,7 @@
   flex-wrap: wrap;
   gap: 8px 20px;
   margin-top: 20px;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .links a {
   display: inline-flex;
@@ -39,6 +47,6 @@
     padding-top: 40px;
   }
   .page h1 {
-    font-size: 24px;
+    font-size: var(--text-2xl);
   }
 }
