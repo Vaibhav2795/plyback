@@ -149,9 +149,17 @@
     touch-action: pan-y;
   }
   .coordinate {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .badge {
-    font-size: 10px;
+    font-size: var(--text-3xs);
   }
+}
+/* The key next to text about an arrow (Insights). */
+.arrowKey {
+  display: inline-block;
+  width: 1.15em;
+  height: 0.65em;
+  vertical-align: 0.05em;
+  flex: none;
 }

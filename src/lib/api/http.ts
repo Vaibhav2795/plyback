@@ -38,9 +38,23 @@ export function describeError(error: unknown): string {
 /** "Couldn't load X (reason)." */
 export const failureMessage = (what: string, error: unknown) => `Couldn't ${what} (${describeError(error)}).`;
 
-/** The message shown when a player's profile cannot be loaded. */
+/** The player was found, but their games couldn't be downloaded. */
+export class GamesDownloadError extends Error {
+  constructor(readonly reason: unknown) {
+    super('games download failed');
+  }
+}
+
+/** The message shown when a player can't be loaded: their profile, or after it their games. */
 export function playerErrorMessage(error: unknown, username: string, platform: Platform): string {
   const site = SITE_NAMES[platform];
+  if (error instanceof GamesDownloadError) {
+    const { reason } = error;
+    if (reason instanceof ApiError && reason.kind === 'ratelimit') return RATE_LIMITED(site);
+    // A 404 here is the games download failing, not a missing player: the profile already loaded.
+    const why = reason instanceof ApiError ? `HTTP ${reason.status}` : describeError(reason);
+    return `Found ${username} on ${site}, but couldn't download their games (${why}). Try again in a few minutes.`;
+  }
   if (error instanceof ApiError) {
     if (error.kind === 'notfound') return `No ${site} player called “${username}”. Check the spelling and try again.`;
     if (error.kind === 'private') return `${site} isn't sharing this profile. It may be private or closed.`;

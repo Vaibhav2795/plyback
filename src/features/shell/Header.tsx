@@ -1,6 +1,7 @@
 'use client';
 
-import { Menu, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ClipboardPaste, Menu, Search } from 'lucide-react';
 import { SearchForm } from '@/features/home/SearchForm';
 import { InstallLink } from '@/features/install/Install';
 import { useModals } from '@/features/shell/ModalsProvider';
@@ -13,7 +14,20 @@ import { MENU_SHEET, SEARCH_SHEET } from './MobileMenus';
 import { useScreen } from './useScreen';
 import styles from './Header.module.css';
 
+/** Whether the page has scrolled away from the top. */
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 0);
+    update();
+    addEventListener('scroll', update, { passive: true });
+    return () => removeEventListener('scroll', update);
+  }, []);
+  return scrolled;
+}
+
 export function Header() {
+  const scrolled = useScrolled();
   const screen = useScreen();
   const navigate = useNavigate();
   const { clearFailure } = usePlayerSession();
@@ -21,7 +35,7 @@ export function Header() {
   // The home page shows the search form in its hero instead.
   const showSearch = screen !== 'home' && screen !== 'loading';
   return (
-    <header className={styles.bar}>
+    <header className={styles.bar} data-scrolled={scrolled || undefined}>
       <div className={styles.inner}>
         <button
           type="button"
@@ -46,16 +60,8 @@ export function Header() {
             <Menu size={24} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
+        {/* Places. */}
         <nav className={styles.nav}>
-          <a
-            href="#"
-            onClick={(event) => {
-              event.preventDefault();
-              openImport();
-            }}
-          >
-            Paste a game
-          </a>
           <AppLink href="/live" aria-current={screen === 'live' ? 'page' : undefined}>
             Live
           </AppLink>
@@ -65,14 +71,23 @@ export function Header() {
           <AppLink href="/compare" aria-current={screen === 'compare' ? 'page' : undefined}>
             Compare
           </AppLink>
-          <InstallLink />
-          <ThemeButton />
         </nav>
-        {showSearch && (
-          <div className={styles.search}>
-            <SearchForm variant="header" />
-          </div>
-        )}
+        {/* Ways to start a review, then the app's own controls, pinned to the right so the links never move between pages. */}
+        <div className={styles.end}>
+          {showSearch && (
+            <div className={styles.search}>
+              <SearchForm variant="header" />
+            </div>
+          )}
+          <button type="button" className={styles.paste} aria-label="Paste a game" title="Paste a PGN or game link" onClick={openImport}>
+            <ClipboardPaste size={16} strokeWidth={2} aria-hidden="true" />
+            <span className={styles.pasteLabel}>Paste a game</span>
+          </button>
+          <span className={styles.tools}>
+            <InstallLink className={styles.iconButton} />
+            <ThemeButton />
+          </span>
+        </div>
       </div>
     </header>
   );

@@ -1,6 +1,6 @@
 // Preparing and running the batch analysis behind the habits report and comparisons.
 import { bookPlies } from '@/lib/chess/book';
-import { parsePgn } from '@/lib/chess/pgn';
+import { parsePgn, positionCount } from '@/lib/chess/pgn';
 import { HABITS_DEPTH, STORAGE_KEYS } from '@/lib/constants';
 import { analyseMany, workerCount } from '@/lib/engine/batch';
 import { cachedEvals, saveEvals } from '@/lib/reviewCache';
@@ -27,9 +27,12 @@ export function prepareGame(record: GameRecord): PreparedGame {
   };
 }
 
-/** Positions that still need the engine. */
+/** Positions still to analyse, for the time estimate. Counted without playing through the games. */
 export const positionsToAnalyse = (games: GameRecord[]) =>
-  games.reduce((sum, record) => sum + (prepareGame(record).evals ? 0 : parsePgn(record.source.pgn).fens.length), 0);
+  games.reduce((sum, record) => {
+    const positions = positionCount(record.source.pgn);
+    return sum + (cachedEvals(record.url, positions, HABITS_DEPTH) ? 0 : positions);
+  }, 0);
 
 export interface RunProgress {
   positions: number;

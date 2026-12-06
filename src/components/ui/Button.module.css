@@ -5,10 +5,17 @@
   border: 1px solid var(--line);
   background: var(--card);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-md);
+  transition:
+    border-color 0.15s,
+    transform 0.1s ease-out;
 }
 .button:hover {
   border-color: var(--mute);
+}
+/* Answers the press itself, not the release. */
+.button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 .primary {
   background: var(--acc);
@@ -21,29 +28,30 @@
 }
 .button.compact {
   min-height: 36px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .button.small {
   min-height: 34px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .button.mini {
   min-height: 32px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .button.tiny {
   min-height: 30px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .textButton {
   border: 0;
   background: none;
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--text-sm);
   padding: 4px 0;
   white-space: nowrap;
 }
-.textButton:hover {
+.textButton:hover,
+.textButton:active {
   color: var(--ink);
 }
 

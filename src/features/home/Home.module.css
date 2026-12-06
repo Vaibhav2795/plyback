@@ -26,12 +26,9 @@
   max-width: 640px;
   width: 100%;
 }
-.short {
-  display: none;
-}
 .kicker {
   margin: 0 0 18px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--mute);
   display: inline-block;
   border: 1px solid var(--line);
@@ -40,7 +37,7 @@
   background: var(--card);
 }
 .hero h1 {
-  font-size: clamp(34px, 5vw, 58px);
+  font-size: clamp(2.125rem, 5vw, 3.625rem);
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -50,12 +47,12 @@
 .lead {
   margin: 16px 0 26px;
   color: var(--mute);
-  font-size: clamp(15px, 1.3vw, 16.5px);
+  font-size: clamp(var(--text-lg), 1.3vw, 1.03rem);
   max-width: 520px;
 }
 .error {
   color: var(--L);
-  font-size: 14px;
+  font-size: var(--text-md);
   margin: 10px 0 0;
 }
 /* Recent players and saved reviews share one label style and spacing. */
@@ -64,7 +61,7 @@
 }
 .sectionLabel {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -83,7 +80,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--mute);
   text-decoration: none;
   text-underline-offset: 3px;
@@ -100,10 +97,16 @@
   border: 1px solid var(--line);
   background: var(--card);
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
+  transition:
+    border-color 0.15s,
+    transform 0.1s ease-out;
 }
 .chip:hover {
   border-color: var(--mute);
+}
+.chip:has(.chipName:active) {
+  transform: scale(0.97);
 }
 .chip button {
   align-self: stretch;
@@ -120,7 +123,7 @@
 }
 button.chipRemove {
   padding: 0 12px 0 6px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--mute);
 }
 button.chipRemove:hover {
@@ -147,7 +150,7 @@ button.chipRemove:hover {
   border: 0;
   background: none;
   text-align: left;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   color: inherit;
 }
 /* The final position, from the saved player's side. */
@@ -173,7 +176,7 @@ button.chipRemove:hover {
   font-weight: 400;
 }
 .meta {
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   color: var(--mute);
 }
 .rowMenu {
@@ -184,7 +187,7 @@ button.chipRemove:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--mute);
   font-variant-numeric: tabular-nums;
 }
@@ -201,29 +204,74 @@ button.chipRemove:hover {
   height: 100%;
   background: var(--ink);
 }
+.featureBlock {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding-top: 24px;
+  /* Full width, in line with the live games above. */
+  border-top: 1px solid var(--line);
+}
 .features {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
-  max-width: 860px;
+  width: 100%;
   list-style: none;
   margin: 0;
-  padding: 22px 0 0;
-  border-top: 1px solid var(--line);
+  padding: 0;
+}
+.features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.featureIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
 }
 .featureText {
   display: grid;
   gap: 4px;
+  max-width: 34ch;
 }
 .features b {
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--ink);
 }
 .featureText > span {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--mute);
+}
+.example {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.example svg {
+  transition: transform 0.15s;
+}
+.example:hover svg {
+  transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .example svg {
+    transition: none;
+  }
 }
 @media (max-width: 700px) {
   .features {
@@ -240,13 +288,7 @@ button.chipRemove:hover {
     gap: 28px;
   }
   .hero h1 {
-    font-size: 34px;
-  }
-  .long {
-    display: none;
-  }
-  .short {
-    display: inline;
+    font-size: var(--text-4xl);
   }
   .lead {
     margin: 12px 0 20px;
@@ -274,14 +316,14 @@ button.chipRemove:hover {
     width: 44px;
     margin-left: -8px;
     padding: 0;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .textLink {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     margin-top: 12px;
-    font-size: 14px;
+    font-size: var(--text-md);
   }
   .section {
     margin-top: 28px;
@@ -318,10 +360,10 @@ button.chipRemove:hover {
     white-space: nowrap;
   }
   .vs {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .meta {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .rowTrack {
     width: 100%;
@@ -341,6 +383,8 @@ button.chipRemove:hover {
   /* Features stack in one column. */
   .features {
     gap: 20px;
+  }
+  .featureBlock {
     padding-top: 20px;
   }
 }

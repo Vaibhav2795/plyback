@@ -1,4 +1,6 @@
 .spinner {
+  /* A span, so it needs a box for its size to apply. */
+  display: inline-block;
   width: 16px;
   height: 16px;
   border-radius: 50%;

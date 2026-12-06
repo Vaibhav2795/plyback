@@ -1,14 +1,23 @@
 .replay {
+  /* The board column (board and eval bar) is as wide as the window's height allows, so both player
+     bars and the move controls fit on screen with the board. */
+  --replay-chrome: 340px;
+  --board-column: clamp(360px, calc(100vh - var(--replay-chrome)), 640px);
   display: grid;
-  grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
-  grid-template-areas: 'L S' 'L C' 'B B';
-  grid-template-rows: 1fr auto auto;
-  gap: 0 20px;
+  grid-template-columns: minmax(0, var(--board-column)) minmax(320px, 1fr);
+  grid-template-areas: 'L S' 'C S' 'B B';
+  grid-template-rows: auto auto auto;
+  gap: 0 24px;
   margin-bottom: 40px;
+}
+/* A shared game has no tab row above it: a little more room for the board. */
+.roomy {
+  --replay-chrome: 280px;
 }
 .left {
   grid-area: L;
 }
+/* As tall as the board column; the tab's content scrolls, the moves keep their share below it. */
 .side {
   grid-area: S;
   position: relative;
@@ -20,39 +29,48 @@
   display: flex;
   flex-direction: column;
   background: var(--card);
-  border-radius: var(--r) var(--r) 0 0;
+  border-radius: var(--r);
   overflow: hidden;
   border: 1px solid var(--line);
-  border-bottom: 0;
 }
+.panelMoves {
+  display: flex;
+  flex: none;
+  height: clamp(120px, 28%, 220px);
+  border-top: 1px solid var(--line);
+}
+.panelMoves .moves {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 8px;
+}
+/* Under the board, lined up with it (not the eval bar), as in the live viewer. */
 .controls {
   grid-area: C;
   display: grid;
   grid-template-columns: repeat(4, 1fr) auto auto;
   gap: 6px;
-  background: var(--card);
-  border-radius: 0 0 var(--r) var(--r);
-  padding: 8px;
-  border: 1px solid var(--line);
+  padding: 8px 0 0 32px;
 }
 .controls button {
   min-height: 44px;
   min-width: 44px;
   border-radius: 10px;
-  background: none;
+  background: var(--card);
   border: 1px solid var(--line);
-  font-size: 18px;
+  color: var(--ink);
+  font-size: var(--text-xl);
   font-weight: 700;
 }
 .controls button:hover {
-  background: var(--card2);
+  border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
 }
 .below {
   grid-area: B;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
-  gap: 14px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 .tabs {
   display: grid;
@@ -64,7 +82,7 @@
   border: 0;
   background: none;
   padding: 13px 4px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--mute);
   border-bottom: 2px solid transparent;
@@ -99,10 +117,10 @@
 }
 .rating {
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .material {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--mute);
   font-weight: 600;
 }
@@ -113,7 +131,7 @@
   border-radius: 6px;
   padding: 2px 7px;
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   border: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
 }
@@ -124,7 +142,7 @@
   background: var(--card);
   border-radius: 8px;
   padding: 4px 10px;
-  font-size: 14px;
+  font-size: var(--text-md);
   border: 1px solid var(--line);
 }
 .clock.running {
@@ -160,33 +178,27 @@
   position: absolute;
   left: 0;
   right: 0;
-  font-size: 10px;
+  font-size: var(--text-3xs);
   font-weight: 800;
   text-align: center;
 }
 .cue {
   display: none;
 }
-.topRow {
+.actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 14px;
-}
-.topActions {
-  display: flex;
   gap: 8px;
 }
 .back {
   display: inline-block;
-  margin: 0;
+  margin: 0 8px 0 0;
   padding: 0 0 1px;
   border: 0;
   background: none;
   font: inherit;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--mute);
   text-decoration: none;
   border-bottom: 1px solid var(--line);
@@ -202,23 +214,26 @@
     grid-template-areas: 'L' 'C' 'S' 'B';
     grid-template-rows: auto;
   }
-  .below {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .side {
     min-height: 0;
   }
   .panel {
     position: static;
-    border-radius: var(--r);
-    border-bottom: 1px solid var(--line);
   }
+  .panelMoves {
+    height: 220px;
+  }
+  /* Stays in view while the panel below scrolls past. */
   .controls {
     position: sticky;
     top: 0;
     z-index: 6;
-    border-radius: 12px;
     margin: 10px 0;
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
   }
   .body {
     overflow: visible;
@@ -231,7 +246,7 @@
     border: 1px solid var(--line);
     background: var(--card2);
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
 }
 @media (max-width: 600px) {
@@ -266,9 +281,9 @@
     border-radius: 0;
     border-width: 1px 0 0;
     padding: 8px max(3vw, 14px) calc(8px + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
   }
   .controls button {
     min-height: 48px;

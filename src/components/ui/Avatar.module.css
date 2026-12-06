@@ -8,7 +8,7 @@
   flex: none;
   display: grid;
   place-items: center;
-  font-size: 20px;
+  font-size: var(--text-xl);
   font-weight: 700;
   color: var(--mute);
 }
@@ -16,13 +16,13 @@
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 .avatar.chip {
   width: 26px;
   height: 26px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .avatar.large {
   width: 48px;

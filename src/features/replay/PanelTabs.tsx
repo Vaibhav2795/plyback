@@ -25,7 +25,8 @@ const PANELS: Record<PanelTab, (props: { review: Review }) => React.ReactNode> =
   explore: ExplorerPanel,
 };
 
-export function PanelTabs({ review }: { review: Review }) {
+/** The review's sections, with the game's moves always in view below them. */
+export function PanelTabs({ review, moves }: { review: Review; moves: React.ReactNode }) {
   const { board, setPanel } = useReview();
   const { listProps, tabProps } = useTabList(KEYS, board.panel, setPanel);
   const body = useRef<HTMLDivElement>(null);
@@ -48,6 +49,7 @@ export function PanelTabs({ review }: { review: Review }) {
             <Panel review={review} />
           </div>
         </div>
+        <div className={styles.panelMoves}>{moves}</div>
       </div>
     </div>
   );

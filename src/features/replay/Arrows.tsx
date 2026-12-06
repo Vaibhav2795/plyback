@@ -32,3 +32,14 @@ export function Arrows({ arrows, flipped }: { arrows: Arrow[]; flipped: boolean 
     </svg>
   );
 }
+
+/** A small arrow in a board arrow's colour, so text can say which arrow it is talking about. */
+export function ArrowKey({ colour, label }: { colour: string; label: string }) {
+  return (
+    <svg className={styles.arrowKey} viewBox="0 0 18 10" role="img" aria-label={label}>
+      <title>{label}</title>
+      <line x1="1" y1="5" x2="11" y2="5" stroke={colour} strokeWidth="2.6" strokeLinecap="round" />
+      <polygon points="17,5 10,0.5 10,9.5" fill={colour} />
+    </svg>
+  );
+}

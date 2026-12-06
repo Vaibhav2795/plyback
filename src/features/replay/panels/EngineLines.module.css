@@ -10,7 +10,7 @@
   gap: 8px;
   padding: 8px 12px;
   background: var(--card2);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--mute);
 }
 .head b {
@@ -23,13 +23,13 @@
   border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--card);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 .line {
   padding: 10px 12px;
   border-top: 1px solid var(--line);
-  font-size: 13.5px;
+  font-size: var(--text-sm);
 }
 .note {
   composes: line;
@@ -47,7 +47,7 @@
   border-radius: 6px;
   padding: 2px 6px;
   font-weight: 800;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   flex: none;
 }
@@ -70,7 +70,7 @@
   margin: 6px 0 0 60px;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .why li {
   position: relative;

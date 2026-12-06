@@ -4,7 +4,7 @@
   border: 1px solid var(--line);
   background: var(--card);
   padding: 0 12px;
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 
 /* Phones */

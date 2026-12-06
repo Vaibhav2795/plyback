@@ -9,8 +9,8 @@ export interface Arrow {
   colour: string;
   opacity: number;
 }
-const BEST_COLOUR = '#15a34a';
-const LIVE_COLOUR = '#1d8fd1';
+export const BEST_COLOUR = '#15a34a';
+export const LIVE_COLOUR = '#1d8fd1';
 
 export const hidesEngine = (board: BoardState) => !!board.challenge && !board.challenge.solved && !board.challenge.revealed;
 

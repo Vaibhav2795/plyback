@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--mute);
 }
 .status:not(:empty) {
@@ -27,15 +27,15 @@
   padding: 22px 0 4px;
 }
 .profile h2 {
-  font-size: 18px;
+  font-size: var(--text-xl);
 }
 .profile .small {
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   color: var(--mute);
 }
 .chessTitle {
   border: 1px solid var(--line);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   padding: 1px 5px;
   border-radius: 4px;
   margin-right: 6px;
@@ -45,7 +45,7 @@
 .badge {
   display: inline-block;
   margin-left: 6px;
-  font-size: 11.5px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -79,7 +79,7 @@
   background: none;
   margin-right: 16px;
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   padding: 11px 2px;
   color: var(--mute);
   border-bottom: 2px solid transparent;
@@ -90,7 +90,7 @@
   border-color: var(--ink);
 }
 .count {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0 6px;
@@ -123,18 +123,37 @@
   margin: 0;
   border: 0;
   padding: 0 2px 2px 8px;
-  font-size: 16px;
+  font-size: var(--text-lg);
   line-height: 1;
   color: var(--mute);
 }
 .tabs .replayTab .close:hover {
   color: var(--ink);
 }
+/* A shared game: its title, and the review's actions on the right. */
+.headRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.headRow .profile {
+  padding-bottom: 0;
+}
+.barActions {
+  margin-bottom: 6px;
+}
+/* Sits on the tab row's line, clear of it. */
+.period {
+  margin-bottom: 6px;
+}
 .periodLoading {
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--mute);
   margin: -6px 0 14px;
 }
@@ -152,6 +171,23 @@
   background: var(--ink);
   transition: width 0.3s;
 }
+/* A screen still downloading: it holds the page's height, and the spinner fades in only after a
+   moment, so a quick load shows nothing at all. */
+.pending {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+  animation: appear 0.2s 0.3s both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.pending > span {
+  width: 24px;
+  height: 24px;
+}
 .busy {
   opacity: 0.35;
   pointer-events: none;
@@ -160,7 +196,7 @@
 @media (max-width: 600px) {
   .tabs button {
     margin-right: 10px;
-    font-size: 12.5px;
+    font-size: var(--text-xs);
   }
   .count {
     display: none;
@@ -171,14 +207,14 @@
   .replayLabel {
     max-width: 128px;
   }
+  /* Under the tabs, the full width, four equal buttons. */
   .bar .period {
     flex-basis: 100%;
-    gap: 20px;
-    border-top: 1px solid var(--line);
+    display: flex;
+    margin: 8px 0 10px;
   }
   .bar .period button {
-    padding: 6px 2px;
-    font-size: 12.5px;
+    flex: 1;
   }
 }
 
@@ -191,9 +227,9 @@
     z-index: 10;
     margin: 8px calc(-1 * max(3vw, 14px)) 16px;
     padding: 0 max(3vw, 14px);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
   }
   .tabs {
     scroll-snap-type: x proximity;
@@ -208,9 +244,5 @@
   .tabs .replayTab .close {
     min-width: 44px;
     padding: 0 8px 2px;
-  }
-  .bar .period button {
-    min-height: 44px;
-    padding: 0 2px;
   }
 }

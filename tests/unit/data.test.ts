@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseArchives, parseGames, parseLeaderboards, monthEnd } from '@/lib/api/chesscom';
-import { ApiError, playerErrorMessage, request } from '@/lib/api/http';
+import { ApiError, GamesDownloadError, playerErrorMessage, request } from '@/lib/api/http';
 import { parseGame, parseUser } from '@/lib/api/lichess';
 import { cachedEvals, isReviewed, saveEvals } from '@/lib/reviewCache';
 import { rememberPlayer, recentPlayers } from '@/lib/savedGames';
@@ -120,6 +120,15 @@ describe('request errors', () => {
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).kind).toBe(kind);
     expect(playerErrorMessage(error, 'bo', 'chesscom')).toMatch(message);
+  });
+
+  it("doesn't call a player missing when only their games failed to download", () => {
+    const games = (status: number, kind: ApiError['kind']) => new GamesDownloadError(new ApiError(kind, status));
+    const missing = playerErrorMessage(games(404, 'notfound'), 'bo', 'lichess');
+    expect(missing).toBe("Found bo on Lichess, but couldn't download their games (HTTP 404). Try again in a few minutes.");
+    expect(missing).not.toMatch(/No Lichess player/);
+    expect(playerErrorMessage(games(429, 'ratelimit'), 'bo', 'lichess')).toMatch(/rate-limiting/);
+    expect(playerErrorMessage(new GamesDownloadError(new Error('Failed to fetch')), 'bo', 'chesscom')).toMatch(/download their games \(Failed to fetch\)/);
   });
 });
 

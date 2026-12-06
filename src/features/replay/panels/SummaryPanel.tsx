@@ -5,31 +5,13 @@ import { Select } from '@/components/ui/Field';
 import text from '@/components/ui/text.module.css';
 import { DeepControls } from '@/features/deep/DeepControls';
 import { openReviewShare } from '@/features/share/shareStore';
-import { DEPTH_OPTIONS, SITE_NAMES } from '@/lib/constants';
-import { platformOfUrl } from '@/lib/stats/records';
+import { DEPTH_OPTIONS } from '@/lib/constants';
 import type { Review } from '@/types';
 import { useReview } from '../ReviewProvider';
 import { RotatingTip } from '../Tip';
 import { AccuracySummary } from './AccuracySummary';
 import { TurningPoints } from './TurningPoints';
 import styles from './Summary.module.css';
-
-function Heading({ review }: { review: Review }) {
-  const { source, url } = review.record;
-  const platform = platformOfUrl(url);
-  return (
-    <div className={styles.titleRow}>
-      <h2>
-        {source.white.username} vs {source.black.username}
-      </h2>
-      {platform && (
-        <a className={text.small} href={url} target="_blank" rel="noopener">
-          {SITE_NAMES[platform]} ↗
-        </a>
-      )}
-    </div>
-  );
-}
 
 function Options({ review }: { review: Review }) {
   const { depth, setDepth, reanalyse } = useReview();
@@ -74,7 +56,7 @@ function PrimaryAction({ review }: { review: Review }) {
           setPanel('analysis');
         }}
       >
-        Start review →
+        {board.ply ? 'Continue review →' : 'Start review →'}
       </Button>
     </div>
   );
@@ -84,7 +66,6 @@ export function SummaryPanel({ review }: { review: Review }) {
   const { analysis, board, practice, setPractice, leaveChallenge } = useReview();
   return (
     <>
-      <Heading review={review} />
       <PrimaryAction review={review} />
       {!review.done && !analysis.failed && <RotatingTip every={7000} fade />}
       <AccuracySummary review={review} />

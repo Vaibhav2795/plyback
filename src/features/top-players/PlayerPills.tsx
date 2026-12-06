@@ -18,7 +18,7 @@ export function PlayerPills({ players, selected, onSelect }: Props) {
     current.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [selected]);
   return (
-    <div className={styles.pills} role="group" aria-label="Top players">
+    <div className={`${styles.pills} scroll-fade`} role="group" aria-label="Top players">
       {players.map((player) => {
         const isSelected = player.username === selected;
         return (

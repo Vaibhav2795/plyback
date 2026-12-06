@@ -1,5 +1,6 @@
+/* The site's container: the same left edge as the logo and every other page. */
 .screen {
-  padding: 24px max(max(3vw, 14px), calc((100% - 1180px) / 2 + max(3vw, 14px))) 64px;
+  padding: 24px max(max(3vw, 14px), calc((100% - 1280px) / 2 + max(3vw, 14px))) 64px;
   min-height: calc(100vh - 65px);
 }
 .top {
@@ -9,14 +10,14 @@
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--mute);
   text-decoration: none;
 }
 .back:hover {
   color: var(--ink);
 }
-/* Title and details on the left, the result (or "● Live") on the right. */
+/* Broadcasts: title and details on the left, the result (or "● Live") on the right. */
 .headRow {
   display: flex;
   justify-content: space-between;
@@ -27,7 +28,7 @@
   min-width: 0;
 }
 .title {
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-weight: 600;
   letter-spacing: -0.02em;
   margin: 2px 0 4px;
@@ -38,7 +39,7 @@
   align-items: center;
   gap: 4px 12px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--mute);
 }
 .meta a {
@@ -52,9 +53,10 @@
   /* The board column is as wide as the screen's height allows, so the controls stay in view. */
   --board-column: clamp(320px, calc(100vh - 290px), 660px);
   display: grid;
-  grid-template-columns: minmax(0, var(--board-column)) minmax(280px, 360px);
+  /* The panel takes the rest of the row and the board column's height. */
+  grid-template-columns: minmax(0, var(--board-column)) minmax(300px, 1fr);
   gap: 28px;
-  align-items: start;
+  align-items: stretch;
 }
 .boardColumn {
   display: grid;
@@ -109,7 +111,7 @@
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 9.5px;
+  font-size: var(--text-3xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -135,7 +137,7 @@
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  font-size: 14px;
+  font-size: var(--text-md);
   padding-left: 30px;
 }
 .chip {
@@ -159,7 +161,7 @@
   white-space: nowrap;
 }
 .clock {
-  font-size: 15px;
+  font-size: var(--text-lg);
   padding: 3px 9px;
 }
 
@@ -176,7 +178,7 @@
   border-radius: 8px;
   background: var(--card);
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .controls button:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
@@ -193,15 +195,21 @@
   border-color: var(--acc) !important;
 }
 
+/* As tall as the board column; the move list takes whatever height is left. */
 .panel {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
+  min-height: 0;
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--card);
-  padding: 14px;
-  position: sticky;
-  top: 80px;
+  padding: 14px 16px;
+}
+.status {
+  display: flex;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
 .engine {
   display: flex;
@@ -209,7 +217,7 @@
   gap: 10px;
 }
 .evalNumber {
-  font-size: 24px;
+  font-size: var(--text-2xl);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   min-width: 3.2ch;
@@ -219,51 +227,18 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-md);
   min-height: 24px;
 }
 .moves {
+  composes: list from '../../../components/ui/MoveTable.module.css';
   position: relative;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-height: min(48vh, 420px);
+  flex: 1 1 0;
+  min-height: 160px;
   overflow-y: auto;
   border-top: 1px solid var(--line);
   padding-top: 6px;
   overscroll-behavior: contain;
-}
-.moves li {
-  display: grid;
-  grid-template-columns: 2.6em 1fr 1fr;
-  align-items: center;
-}
-.number {
-  color: var(--mute);
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-}
-.move {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-content: flex-start;
-  min-height: 30px;
-  padding: 2px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--ink);
-  font-size: 13.5px;
-  text-align: left;
-}
-.move:hover {
-  background: var(--card2);
-}
-.move[aria-current='true'] {
-  background: var(--card2);
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-weight: 600;
 }
 .review {
   display: inline-flex;
@@ -274,7 +249,7 @@
   background: var(--acc);
   color: var(--accInk);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-md);
   text-decoration: none;
 }
 .credit {
@@ -289,8 +264,10 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-  .panel {
-    position: static;
+  /* Under the board: the list gets its own height instead of the board's. */
+  .moves {
+    flex: none;
+    max-height: min(48vh, 420px);
   }
 }
 @media (max-width: 600px) {
@@ -303,7 +280,7 @@
     padding-top: 12px;
   }
   .title {
-    font-size: 18px;
+    font-size: var(--text-xl);
   }
   .boardRow {
     grid-template-columns: 14px minmax(0, 1fr);

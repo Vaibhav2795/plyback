@@ -10,7 +10,7 @@
   border-radius: 8px;
   background: none;
   color: var(--mute);
-  font-size: 18px;
+  font-size: var(--text-xl);
   line-height: 1;
 }
 .trigger:hover,
@@ -38,7 +38,7 @@
   border-radius: 8px;
   background: none;
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--text-md);
   text-align: left;
   white-space: nowrap;
 }
@@ -60,6 +60,6 @@
   }
   .item {
     min-height: 44px;
-    font-size: 15px;
+    font-size: var(--text-lg);
   }
 }

@@ -120,7 +120,7 @@ export default function LiveLobby() {
           </span>
         </p>
       </div>
-      <div className={styles.tabs} {...listProps} aria-label="Live games">
+      <div className={`${styles.tabs} scroll-fade`} {...listProps} aria-label="Live games">
         {TABS.map((key) => (
           // No tab is selected until the lobby says which one opens first.
           <button key={key} {...{ ...tabProps(key), 'aria-selected': key === tab }} className={styles.tab} id={`live-tab-${key}`} aria-controls="live-panel">

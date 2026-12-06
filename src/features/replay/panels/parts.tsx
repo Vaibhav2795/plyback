@@ -6,6 +6,8 @@ import { detectTactics } from '@/lib/analysis/tactics';
 import { formatEval } from '@/lib/analysis/winPercent';
 import { lineToSan, playUci } from '@/lib/chess/moves';
 import type { EngineEval } from '@/types';
+import { ArrowKey } from '../Arrows';
+import { BEST_COLOUR } from '../state/derive';
 import styles from './Insights.module.css';
 
 export function InsightCard({ header, children }: { header: ReactNode; children: ReactNode }) {
@@ -56,7 +58,7 @@ export function BetterMove({ fen, evaluation, title, why, whyHeading }: BetterMo
     <div className={styles.better}>
       <h4>
         <ClassBadge kind="best" flat />
-        {title(best.san)} <span className={text.small}>{formatEval(evaluation)}</span>
+        {title(best.san)} <ArrowKey colour={BEST_COLOUR} label="The green arrow on the board" /> <span className={text.small}>{formatEval(evaluation)}</span>
       </h4>
       <TacticChips fen={fen} uci={evaluation.best as string} />
       {whyHeading && (

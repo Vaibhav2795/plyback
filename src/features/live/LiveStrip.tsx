@@ -40,7 +40,7 @@ export function LiveStrip() {
           See all live games →
         </Link>
       </div>
-      <div className={styles.stripRow}>
+      <div className={`${styles.stripRow} scroll-fade`}>
         {games.map((game) => (
           <GameCard key={game.id} game={withUpdate(game, updates)} from="best" compact />
         ))}

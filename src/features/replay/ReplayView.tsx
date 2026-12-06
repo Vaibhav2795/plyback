@@ -3,16 +3,14 @@
 import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 import { Card, CardHeader } from '@/components/ui/Card';
+import { cx } from '@/components/ui/cx';
 import { useOverlayState } from '@/components/ui/overlays';
 import text from '@/components/ui/text.module.css';
-import { Button } from '@/components/ui/Button';
-import { openReviewShare } from '@/features/share/shareStore';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { MobileReplay } from './mobile/MobileReplay';
-import { copyReviewLink, useMoveInAddress } from './useReviewAddress';
-import { useGameSession, type Guest } from '@/state/GameSession';
 import { usePlayerSession } from '@/state/PlayerSession';
+import { MobileReplay } from './mobile/MobileReplay';
+import { useMoveInAddress } from './useReviewAddress';
 import { Board } from './Board';
 import { EvalBar } from './EvalBar';
 import { EvalGraph } from './EvalGraph';
@@ -20,30 +18,11 @@ import { MoveControls } from './MoveControls';
 import { MoveList } from './MoveList';
 import { PanelTabs } from './PanelTabs';
 import { PlayerBar } from './PlayerBar';
+import { PHONE_LAYOUT } from './ReviewActions';
 import { useReview } from './ReviewProvider';
 import styles from './Layout.module.css';
 
-/** Narrow screens, and phones on their side (short, touch). */
-const PHONE_LAYOUT = '(max-width: 600px), (pointer: coarse) and (max-height: 500px)';
-
 const ShareDialog = dynamic(() => import('@/features/share/ShareDialog'), { ssr: false });
-
-function backLabel(guest: Guest, hasPlayer: boolean) {
-  if (guest.from === 'tops') return '← Back to Top players';
-  if (guest.from === 'compare') return '← Back to the comparison';
-  return !hasPlayer || guest.from === 'saved' ? '← Back to home' : '← Back to your games';
-}
-
-function BackLink({ guest }: { guest: Guest }) {
-  const { goBack } = useGameSession();
-  const { player } = usePlayerSession();
-  return (
-    // An action (it may go back in history), so a button that looks like the link it replaces.
-    <button type="button" className={styles.back} onClick={goBack}>
-      {backLabel(guest, !!player)}
-    </button>
-  );
-}
 
 /** One line above the board on small screens, where the card is out of view. */
 function useCue() {
@@ -63,6 +42,7 @@ export default function ReplayView() {
   const cue = useCue();
   const overlay = useOverlayState();
   const phone = useMediaQuery(PHONE_LAYOUT);
+  const { player } = usePlayerSession();
   useMoveInAddress(open, board.ply);
   const end = review?.moves.length ?? 0;
   useKeyboardShortcuts(
@@ -87,18 +67,7 @@ export default function ReplayView() {
   const [top, bottom] = board.flipped ? (['w', 'b'] as const) : (['b', 'w'] as const);
   return (
     <>
-      <div className={styles.topRow}>
-        {open.guest ? <BackLink guest={open.guest} /> : <span />}
-        <span className={styles.topActions}>
-          <Button size="small" onClick={() => copyReviewLink(open, board.ply)}>
-            Copy link
-          </Button>
-          <Button size="small" className={styles.share} onClick={() => openReviewShare(review)}>
-            Share
-          </Button>
-        </span>
-      </div>
-      <div className={styles.replay}>
+      <div className={cx(styles.replay, open.guest && !player && styles.roomy)}>
         <div className={styles.left}>
           {cue && (
             <p className={styles.cue} role="status">
@@ -112,7 +81,7 @@ export default function ReplayView() {
           </div>
           <PlayerBar side={bottom} />
         </div>
-        <PanelTabs review={review} />
+        <PanelTabs review={review} moves={<MoveList review={review} />} />
         <MoveControls
           playing={board.playing}
           onFirst={() => replay.go(0)}
@@ -122,22 +91,13 @@ export default function ReplayView() {
           onLast={() => replay.go(end)}
           onFlip={replay.flip}
         />
-        <div className={styles.below}>
-          <Card>
-            <CardHeader>
-              <h3>Evaluation</h3>
-              <span className={text.small}>Click to jump · dots mark mistakes and blunders</span>
-            </CardHeader>
-            <EvalGraph key={open.id} review={review} />
-          </Card>
-          <Card>
-            <CardHeader>
-              <h3>Moves</h3>
-              <span className={text.small}>{Math.ceil(end / 2)} moves</span>
-            </CardHeader>
-            <MoveList review={review} />
-          </Card>
-        </div>
+        <Card className={styles.below}>
+          <CardHeader>
+            <h3>Evaluation</h3>
+            <span className={text.small}>Click to jump · dots mark mistakes and blunders</span>
+          </CardHeader>
+          <EvalGraph key={open.id} review={review} />
+        </Card>
       </div>
       {shareMode && <ShareDialog review={review} mode={shareMode} ply={board.ply} onClose={() => setShareMode(null)} />}
     </>

@@ -11,13 +11,13 @@
   border-radius: 12px;
 }
 .top h2 {
-  font-size: 18px;
+  font-size: var(--text-xl);
   margin: 4px 0 0;
 }
 .top p {
   margin: 0;
   color: var(--mute);
-  font-size: 14px;
+  font-size: var(--text-md);
   max-width: 340px;
 }
 .primary {
@@ -29,7 +29,7 @@
   width: 100%;
   min-height: 44px;
   margin-top: 6px;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .steps {
   margin: 0 0 6px;
@@ -46,7 +46,7 @@
   align-items: center;
   min-height: 52px;
   border-bottom: 1px solid var(--line);
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 .steps li:last-child {
   border-bottom: 0;
@@ -60,7 +60,7 @@
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 .share {
@@ -72,12 +72,12 @@
 .note {
   margin: 0 0 14px;
   text-align: center;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 /* Phones */
 @media (max-width: 600px) {
   .top p {
-    font-size: 14px;
+    font-size: var(--text-md);
   }
 }

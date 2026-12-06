@@ -1,7 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { cx } from '@/components/ui/cx';
 import { useOverlayState } from '@/components/ui/overlays';
 import { useScreen } from '@/features/shell/useScreen';
@@ -44,18 +43,17 @@ const useHidden = () =>
   );
 
 /**
- * Every page, except while a player loads, Replay on phones and tablets, and a live broadcast game
- * on phones (their controls take the bottom).
+ * Larger screens only: on a phone there's no free corner, so it would always cover something (phones
+ * get "Support" in the menu and the footer instead). Not while a player loads, nor in Replay on tablets.
  */
 function useAllowedHere() {
-  const narrow = useMediaQuery('(max-width: 900px), (pointer: coarse) and (max-height: 500px)');
-  const phone = useMediaQuery('(max-width: 600px)');
+  // Phones held either way up.
+  const phone = useMediaQuery('(max-width: 600px), (pointer: coarse) and (max-height: 500px)');
+  const tablet = useMediaQuery('(max-width: 900px)');
   const screen = useScreen();
-  const pathname = usePathname();
   const { tab } = useGameSession();
-  if (screen === 'loading') return false;
-  if (phone && pathname.startsWith('/live/broadcast/')) return false;
-  return !(narrow && screen === 'app' && tab === 'review');
+  if (screen === 'loading' || phone) return false;
+  return !(tablet && screen === 'app' && tab === 'review');
 }
 
 const SETTLE_MS = 250;
@@ -82,13 +80,60 @@ function useScrollingDown() {
   return down;
 }
 
-/** A floating "Buy me a coffee" link, shown two seconds after the page loads. */
+const INTERACTIVE = 'a[href], button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])';
+
+/**
+ * True while something clickable sits under the button (a live game card, a list row), so it can
+ * step aside instead of covering it. Checked on scroll, resize and whenever the page changes.
+ */
+function useCoversContent(float: RefObject<HTMLDivElement | null>, active: boolean) {
+  const [covers, setCovers] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const own = float.current;
+      const box = own?.getBoundingClientRect();
+      if (!own || !box?.width) return;
+      // Its corners and centre, a little inside the rounded edges.
+      const [left, right, top, bottom] = [box.left + 8, box.right - 8, box.top + 8, box.bottom - 8];
+      const points = [
+        [left, top],
+        [right, top],
+        [left, bottom],
+        [right, bottom],
+        [(left + right) / 2, (top + bottom) / 2],
+      ];
+      setCovers(points.some(([x, y]) => document.elementsFromPoint(x, y).some((under) => !own.contains(under) && under.closest(INTERACTIVE))));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    schedule();
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    const changes = new MutationObserver(schedule);
+    changes.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener('scroll', schedule);
+      removeEventListener('resize', schedule);
+      changes.disconnect();
+    };
+  }, [active, float]);
+  return active && covers;
+}
+
+/** A floating "Buy me a coffee" link, shown two seconds after the page loads, out of the way of anything clickable. */
 export function KofiFloat() {
   const [ready, setReady] = useState(false);
   const hidden = useHidden();
   const overlay = useOverlayState();
   const allowed = useAllowedHere();
   const scrollingDown = useScrollingDown();
+  const float = useRef<HTMLDivElement>(null);
+  const covers = useCoversContent(float, ready && allowed && !overlay);
 
   useEffect(() => {
     const timer = setTimeout(() => setReady(true), APPEAR_MS);
@@ -104,7 +149,7 @@ export function KofiFloat() {
         <>
           {/* Room at the end of the page, so the button never covers the last row. */}
           <div className={styles.spacer} aria-hidden="true" />
-          <div className={cx(styles.float, scrollingDown && styles.away)} hidden={overlay}>
+          <div ref={float} className={cx(styles.float, (scrollingDown || covers) && styles.away)} hidden={overlay}>
             <KofiButton className={styles.link} aria-label="Support Plyback on Ko-fi">
               <span aria-hidden="true">☕</span>
               <span className={styles.label}> Buy me a coffee</span>

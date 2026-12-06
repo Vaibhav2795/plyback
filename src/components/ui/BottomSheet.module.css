@@ -1,71 +1,64 @@
+/* The dimmed page behind. Its opacity follows the sheet's position (set from BottomSheet.tsx). */
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgb(0 0 0 / 0.45);
   opacity: 0;
-  transition: opacity 0.25s ease-out;
 }
+/* A floating card: inset from the screen edges, with large corners. Its position is set each
+   frame from BottomSheet.tsx; it starts below the screen so nothing flashes before the first frame. */
 .panel {
+  --sheet-gap: 8px;
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: var(--sheet-gap);
+  right: var(--sheet-gap);
+  bottom: calc(var(--sheet-gap) + env(safe-area-inset-bottom));
   z-index: 61;
-  max-height: 85vh;
-  max-height: 85dvh;
+  max-height: calc(88dvh - env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--bg);
-  border-top: 1px solid var(--line);
-  border-radius: 16px 16px 0 0;
-  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
-  transform: translateY(100%);
-  transition: transform 0.25s ease-out;
+  scrollbar-width: none;
+  padding: 10px 16px 16px;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 28px;
+  /* Solid: text behind a sheet full of rows would compete with them. */
+  background: var(--card2);
+  /* Light catching the top edge, and a soft shadow lifting it off the page. */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent),
+    0 18px 60px rgb(0 0 0 / 0.35);
+  transform: translate3d(0, 110%, 0);
   touch-action: pan-y;
+  will-change: transform;
 }
 .panel:focus {
   outline: none;
 }
-.shown .backdrop {
-  opacity: 1;
-}
-.shown .panel {
-  transform: translateY(0);
-}
-.leaving .backdrop {
-  transition-duration: 0.2s;
-}
-.leaving .panel {
-  transition: transform 0.2s ease-in;
-}
-.dragging .panel {
-  transition: none;
-}
 .handle {
   width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--line);
-  margin: -8px auto 14px;
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--mute) 45%, transparent);
+  margin: 0 auto 12px;
 }
 .title {
-  font-size: 16px;
+  font-size: var(--text-xl);
   font-weight: 700;
-  margin: 0 0 12px;
+  letter-spacing: -0.01em;
+  margin: 0 4px 14px;
 }
 @media (min-width: 601px) {
   .panel {
     left: 50%;
     right: auto;
-    width: min(520px, 100%);
+    width: min(520px, calc(100% - 2 * var(--sheet-gap)));
     translate: -50% 0;
+    --sheet-gap: 16px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .backdrop,
-  .panel,
-  .leaving .panel {
-    transition: none;
+@media (prefers-contrast: more) {
+  .panel {
+    border-color: var(--line);
   }
 }

@@ -231,13 +231,21 @@ function Settings() {
   );
 }
 
-/** Opens the Summary once, when this game's analysis finishes while it is open. */
-function useSummaryWhenDone(id: number, done: boolean) {
+/**
+ * Opens the Summary once, when this game's analysis finishes while it is open, but only while the
+ * board is still at the start. Someone already at a move (a shared link to it, or stepping through)
+ * is reading the game, and the sheet would cover the board.
+ */
+function useSummaryWhenDone(id: number, done: boolean, ply: number) {
   const last = useRef<{ id: number; done: boolean } | null>(null);
+  const atStart = useRef(ply === 0);
+  useEffect(() => {
+    atStart.current = ply === 0;
+  }, [ply]);
   useEffect(() => {
     const before = last.current;
     last.current = { id, done };
-    if (before?.id === id && !before.done && done) openSheet(SUMMARY);
+    if (before?.id === id && !before.done && done && atStart.current) openSheet(SUMMARY);
   }, [id, done]);
 }
 
@@ -247,7 +255,7 @@ export function MobileReplay({ review }: { review: Review }) {
   const { board, forward, bestArrow, setBestArrow } = replay;
   const compact = useMediaQuery(COMPACT);
   useLockedPage();
-  useSummaryWhenDone(open?.id ?? 0, review.done);
+  useSummaryWhenDone(open?.id ?? 0, review.done, board.ply);
 
   // The better-move arrow is off here until asked for ("Best", or "Better: … →").
   useEffect(() => {

@@ -3,7 +3,7 @@ import { detectTactics } from '@/lib/analysis/tactics';
 import { bookPlies, namedPlies, openingName } from '@/lib/chess/book';
 import { formatClock, timeSpent } from '@/lib/chess/clock';
 import { gameFromPgn, importPgn } from '@/lib/chess/importPgn';
-import { compactPgn, parsePgn, pgnMoveTokens } from '@/lib/chess/pgn';
+import { compactPgn, parsePgn, pgnMoveTokens, positionCount } from '@/lib/chess/pgn';
 import { describeTimeControl, timeClassFromHeaders, timeControlLabel } from '@/lib/chess/timeControl';
 
 const eco = (slug: string) => ({ eco: `https://www.chess.com/openings/${slug}`, pgn: '' });
@@ -70,6 +70,10 @@ describe('PGN parsing', () => {
     expect([parsed.baseTime, parsed.increment]).toEqual([180, 1]);
   });
   it('stops at an illegal move', () => expect(parsePgn('1. e4 e5 2. Ke3 Nf6 *').moves).toHaveLength(2));
+  it('counts positions from the text, as many as parsing finds', () => {
+    expect(positionCount(pgn)).toBe(parsePgn(pgn).fens.length);
+    expect(positionCount('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0')).toBe(7);
+  });
   it('lists move tokens and compacts for links', () => {
     expect(pgnMoveTokens('1. d4 d5 *')).toEqual(['d4', 'd5']);
     expect(compactPgn(pgn)).not.toContain('clk');

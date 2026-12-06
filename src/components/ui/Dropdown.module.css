@@ -10,7 +10,7 @@
   gap: 10px;
   min-width: 122px;
   min-height: 38px;
-  font-size: 14px;
+  font-size: var(--text-md);
   cursor: pointer;
   color: var(--ink);
 }
@@ -53,7 +53,7 @@
 .menu li {
   padding: 7px 10px;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: var(--text-md);
   cursor: pointer;
   white-space: nowrap;
   color: var(--mute);

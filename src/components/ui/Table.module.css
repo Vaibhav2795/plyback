@@ -8,12 +8,12 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
 }
 .table th {
   font-weight: 500;
   color: var(--mute);
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   text-align: left;
   padding: 0 10px 10px;
   border-bottom: 1px solid var(--line);
@@ -51,7 +51,7 @@
 }
 .sub {
   display: block;
-  font-size: 11.5px;
+  font-size: var(--text-2xs);
   color: var(--mute);
 }
 /* Inside a card with no padding, the table supplies it. */
@@ -71,6 +71,9 @@
 }
 .clickable:hover td {
   background: var(--card2);
+}
+.clickable:active td {
+  background: color-mix(in srgb, var(--ink) 10%, var(--card2));
 }
 .disabled {
   opacity: 0.6;
@@ -92,7 +95,7 @@
   display: none;
 }
 .go {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--mute);
   white-space: nowrap;
   border: 0;
@@ -144,7 +147,7 @@
     height: 44px;
   }
   .sub {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .mobileInline {
     display: inline;

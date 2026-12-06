@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { showToast, UNDO_MS } from '@/features/shell/undoStore';
 import { notifyStorageChanged, useStoredState } from '@/hooks/useStoredState';
 import { STORAGE_KEYS } from '@/lib/constants';
@@ -35,13 +35,14 @@ function useSavedReviews() {
 }
 
 /** "Clear saved reviews (1.4 MB)", with a confirm step and Undo. Nothing when there are none. */
-export function ClearSavedReviews({ variant, onDone }: { variant: 'menu' | 'footer'; onDone?: () => void }) {
+export function ClearSavedReviews({ variant, onDone, icon }: { variant: 'menu' | 'footer'; onDone?: () => void; icon?: ReactNode }) {
   const { saved, bytes } = useSavedReviews();
   const [confirming, setConfirming] = useState(false);
   if (!saved.length) return null;
   if (!confirming)
     return (
       <button type="button" className={styles[variant]} onClick={() => setConfirming(true)}>
+        {icon}
         Clear saved reviews ({formatBytes(bytes)})
       </button>
     );

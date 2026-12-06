@@ -11,17 +11,11 @@ export function pgnHeaders(pgn: string): Record<string, string> {
   return head;
 }
 
-/**
- * Moves, positions and clock times, from the [FEN] start when the PGN has one. Chess960 /
- * Freestyle games are read with Chess960 rules (see ./variant). Stops at the first move that
- * can't be read, and says which (`error`).
- */
-export function parsePgn(pgn: string): ParsedPgn {
-  const head = pgnHeaders(pgn);
+/** The move texts and each one's clock, read from the PGN's text without playing the moves. */
+function readMoves(pgn: string) {
   let body = pgn.replace(/^\[.*\]\s*$/gm, '');
   // Remove variations, innermost first.
   while (/\([^()]*\)/.test(body)) body = body.replace(/\([^()]*\)/g, ' ');
-  // Move texts, and each one's clock comment.
   const sans: string[] = [];
   const clocks: (number | undefined)[] = [];
   for (let token of body.match(/\{[^}]*\}|[^\s{}]+/g) ?? []) {
@@ -34,6 +28,23 @@ export function parsePgn(pgn: string): ParsedPgn {
     if (!token || RESULT_OR_NAG.test(token)) continue;
     sans.push(token);
   }
+  return { sans, clocks };
+}
+
+/**
+ * How many positions the game has (its moves plus the start), counted from the text alone: far
+ * quicker than parsePgn, and the same for any game whose moves all read correctly.
+ */
+export const positionCount = (pgn: string) => readMoves(pgn).sans.length + 1;
+
+/**
+ * Moves, positions and clock times, from the [FEN] start when the PGN has one. Chess960 /
+ * Freestyle games are read with Chess960 rules (see ./variant). Stops at the first move that
+ * can't be read, and says which (`error`).
+ */
+export function parsePgn(pgn: string): ParsedPgn {
+  const head = pgnHeaders(pgn);
+  const { sans, clocks } = readMoves(pgn);
   const start = head.FEN && head.SetUp !== '0' ? head.FEN : undefined;
   const chess960 = isChess960Game(head);
   let fens: string[];
