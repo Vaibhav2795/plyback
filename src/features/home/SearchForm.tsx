@@ -23,7 +23,7 @@ const PROFILE_LINK = /(lichess\.org\/@\/|chess\.com\/member\/)([\w-]+)/i;
  * On phones the hero also stacks, with a text toggle in place of the dropdown.
  */
 export function SearchForm({ variant, onSubmitted }: { variant: 'header' | 'hero' | 'sheet'; onSubmitted?: () => void }) {
-  const { search, setSearch, loadPlayer } = usePlayerSession();
+  const { search, setSearch, openPlayer } = usePlayerSession();
 
   // Start with the last player searched for.
   useEffect(() => {
@@ -42,7 +42,7 @@ export function SearchForm({ variant, onSubmitted }: { variant: 'header' | 'hero
       platform = /lichess/i.test(link[1]) ? 'lichess' : 'chesscom';
       setSearch({ username, platform });
     }
-    loadPlayer(username, platform);
+    openPlayer(username, platform);
     onSubmitted?.();
   };
 
