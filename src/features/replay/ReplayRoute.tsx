@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { HomeScreen } from '@/features/home/HomeScreen';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
+import { ReviewLoading } from './ReviewLoading';
 import { capitalize } from '@/lib/format';
 import { parseShare } from '@/lib/share/links';
 import { loadSharedGame } from '@/lib/share/loadShared';
@@ -61,5 +62,8 @@ function useSharedLink() {
 export function ReplayRoute() {
   const { open } = useGameSession();
   const { opening, error } = useSharedLink();
-  return open && !opening ? <PlayerDashboard /> : <HomeScreen opening={opening} error={error} />;
+  if (open && !opening) return <PlayerDashboard />;
+  // A share link opening: the loading card, not the homepage behind it.
+  if (opening) return <ReviewLoading />;
+  return <HomeScreen error={error} />;
 }

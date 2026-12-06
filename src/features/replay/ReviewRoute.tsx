@@ -4,9 +4,9 @@
 // games list, top players, a paste…) it is shown at once; otherwise it comes from this browser's
 // saved reviews, or is fetched, and opens at ?m.
 import { useEffect, useRef, useState } from 'react';
-import { HomeScreen } from '@/features/home/HomeScreen';
 import { GameNotFound } from '@/features/notFound/GameNotFound';
 import { PlayerDashboard } from '@/features/player/PlayerDashboard';
+import { ReviewLoading } from './ReviewLoading';
 import { capitalize } from '@/lib/format';
 import type { SharedGame } from '@/lib/share/links';
 import { loadSharedGame } from '@/lib/share/loadShared';
@@ -83,5 +83,6 @@ export function ReviewRoute({ target, side, ply }: { target: ReviewTarget; side:
     const player = linkedPlayer(target);
     return <GameNotFound playerName={player?.name} playerPath={player?.path} reason={state.error === 'notfound' ? undefined : state.error} />;
   }
-  return <HomeScreen opening={state.opening} />;
+  // Until the game is shown: the loading card, never the homepage.
+  return <ReviewLoading />;
 }

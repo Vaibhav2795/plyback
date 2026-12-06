@@ -20,3 +20,20 @@ export const getProfile = async (username: string) => (await get(player(username
 export const getStats = async (username: string) => (await get(`${player(username)}/stats`, 3600)) as PlayerStats | null;
 /** Leaderboards, cached for a day. */
 export const getLeaderboards = async (): Promise<Leaderboards> => parseLeaderboards(await get('https://api.chess.com/pub/leaderboards', 86400));
+
+/** The value, or `fallback` if it takes longer than `ms` (the request carries on into the cache). */
+export function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(fallback);
+      },
+    );
+  });
+}

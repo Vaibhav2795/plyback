@@ -9,7 +9,6 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import text from '@/components/ui/text.module.css';
 import { track } from '@/lib/analytics';
 import { LEADERBOARD_PAGE } from '@/lib/constants';
-import { usePlayerSession } from '@/state/PlayerSession';
 import { useSessionState } from '@/state/sessionMemory';
 import { Leaderboard } from './Leaderboard';
 import { PlayerGames } from './PlayerGames';
@@ -38,13 +37,11 @@ function useSelection() {
 }
 
 export default function TopPlayers() {
-  const { failure, clearFailure } = usePlayerSession();
   const top = useSelection();
   const list = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const games = useRef<HTMLDivElement>(null);
   useListHeight(list, grid);
-  useEffect(() => clearFailure, [clearFailure]);
   // Once per visit to the page, even when Strict Mode runs effects twice.
   const opened = useRef(false);
   useEffect(() => {
@@ -63,11 +60,6 @@ export default function TopPlayers() {
 
   return (
     <section className={styles.screen}>
-      {failure?.where === 'tops' && (
-        <p className={styles.error} role="alert">
-          {failure.message}
-        </p>
-      )}
       <div className={styles.header}>
         <div>
           <h2>Top players</h2>

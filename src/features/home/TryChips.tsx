@@ -13,7 +13,7 @@ const NONE: string[] = [];
 
 /** Recently searched players, or a few to try. */
 export function TryChips() {
-  const { search, setSearch, loadPlayer } = usePlayerSession();
+  const { search, setSearch, openPlayer } = usePlayerSession();
   const [recent] = useStoredState<string[]>(STORAGE_KEYS.recent, NONE);
   const removable = recent.length > 0;
   const entries = removable ? recent : SUGGESTIONS;
@@ -33,7 +33,7 @@ export function TryChips() {
                 className={styles.chipName}
                 onClick={() => {
                   setSearch({ username, platform });
-                  loadPlayer(username, platform);
+                  openPlayer(username, platform);
                 }}
               >
                 {username}

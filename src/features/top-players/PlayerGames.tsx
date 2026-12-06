@@ -88,7 +88,7 @@ function Body({ username, load, more }: { username: string } & ReturnType<typeof
 }
 
 function Header({ username, player, load }: { username: string; player: LeaderboardPlayer | undefined; load: ReturnType<typeof usePlayerGames>['load'] }) {
-  const { loadPlayer } = usePlayerSession();
+  const { openPlayer } = usePlayerSession();
   const loaded = load.state === 'ready' && load.pages.shown ? `${plural(load.pages.shown, 'game')} loaded` : 'Latest games';
   return (
     <div className={styles.gamesHeader}>
@@ -99,7 +99,7 @@ function Header({ username, player, load }: { username: string; player: Leaderbo
         </b>
         <span className={cx(text.small, styles.loaded)}>{loaded}</span>
       </div>
-      <Button className={styles.fullStats} onClick={() => loadPlayer(username, 'chesscom')}>
+      <Button className={styles.fullStats} onClick={() => openPlayer(username, 'chesscom')}>
         Full stats →
       </Button>
     </div>

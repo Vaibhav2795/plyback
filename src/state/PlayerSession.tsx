@@ -27,6 +27,9 @@ interface PlayerSession {
   failure: LoadFailure | null;
   search: { username: string; platform: Platform };
   setSearch: (next: Partial<{ username: string; platform: Platform }>) => void;
+  /** From a search, a chip or a link: the loading screen and the player's address, at once. */
+  openPlayer: (username: string, platform: Platform) => void;
+  /** From the player's page: fetch them (once, through the shared cache) and show them. */
   loadPlayer: (username: string, platform: Platform) => void;
   cancelLoad: () => void;
   clearFailure: () => void;
@@ -63,7 +66,6 @@ export function PlayerSessionProvider({ children, onLoaded }: { children: ReactN
   const loader = usePlayerLoader({
     current: player,
     onStart: () => setStatus(NO_STATUS),
-    onFailureInApp: (message) => setStatus(problem(message)),
     onSuccess: (next, games) => {
       latestPeriodRequest.current++;
       setPlayer(next);
