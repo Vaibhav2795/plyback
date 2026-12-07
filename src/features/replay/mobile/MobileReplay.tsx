@@ -16,7 +16,6 @@ import { DeepControls } from '@/features/deep/DeepControls';
 import { openDeepSheet } from '@/features/deep/DeepSheet';
 import { openReviewShare } from '@/features/share/shareStore';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { formatEval, winPercent } from '@/lib/analysis/winPercent';
 import { formatClock } from '@/lib/chess/clock';
 import { DEPTH_OPTIONS } from '@/lib/constants';
 import { useGameSession } from '@/state/GameSession';
@@ -32,6 +31,7 @@ import { clockAt } from '../PlayerBar';
 import { useReview } from '../ReviewProvider';
 import { copyReviewLink } from '../useReviewAddress';
 import { coachFor, gameIntro } from './coach';
+import { EvalStrip } from './EvalStrip';
 import { MoveStrip } from './MoveStrip';
 import styles from './MobileReplay.module.css';
 
@@ -86,19 +86,9 @@ function Header({ review }: { review: Review }) {
   );
 }
 
-/** A thin white/black split with the number at the right. */
-function EvalStrip() {
+function ReviewEval() {
   const { evaluation } = useReview();
-  const white = evaluation ? winPercent(evaluation.cp) : 50;
-  const label = formatEval(evaluation).replace(/^-/, '−');
-  return (
-    <div className={styles.evalRow} aria-label={evaluation ? `Evaluation ${label}` : 'Evaluation'} role="img">
-      <span className={styles.evalTrack}>
-        <i style={{ width: `${white}%` }} />
-      </span>
-      <span className={styles.evalNumber}>{label || '0.0'}</span>
-    </div>
-  );
+  return <EvalStrip evaluation={evaluation} />;
 }
 
 function PlayerRow({ review, side }: { review: Review; side: Side }) {
@@ -267,7 +257,7 @@ export function MobileReplay({ review }: { review: Review }) {
   return (
     <div className={cx(styles.screen, compact && styles.compact)}>
       <Header review={review} />
-      <EvalStrip />
+      <ReviewEval />
       {/* In portrait this group is invisible to layout; sideways it becomes the left column. */}
       <div className={styles.boardColumn}>
         <PlayerRow review={review} side={top} />

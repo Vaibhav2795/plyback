@@ -21,7 +21,7 @@ import { coachFor, MOVE_MARKS } from '@/features/replay/mobile/coach';
 import mobile from '@/features/replay/mobile/MobileReplay.module.css';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { formatEval, winPercent } from '@/lib/analysis/winPercent';
+import { formatEval } from '@/lib/analysis/winPercent';
 import { formatClock } from '@/lib/chess/clock';
 import { formatSpent, LONG_THINK_S, runningClock } from '@/lib/live/timing';
 import { clockLabel } from '../LiveClock';
@@ -40,6 +40,7 @@ import { useBroadcastGame, type BroadcastGame, type PlayerDetails, type RunningS
 import { countTourView } from './countView';
 import styles from './Broadcast.module.css';
 import { BOARD_IDLE_MS, useWakeLock } from '@/hooks/useWakeLock';
+import { EvalStrip } from '@/features/replay/mobile/EvalStrip';
 
 const DETAILS = 'broadcast-details';
 const PHONE = '(max-width: 600px)';
@@ -322,7 +323,6 @@ function Phone({ game, roundId, gameId, index, last, following, flipped, go, fol
   const fen = latest ?? feed.fens[index] ?? null;
   const move = !latest && index > 0 ? feed.moves[index - 1] : null;
   const evaluation = evals[index];
-  const white = evaluation ? winPercent(evaluation.cp) : 50;
   const [top, bottom] = flipped ? (['w', 'b'] as const) : (['b', 'w'] as const);
   const compact = useMediaQuery('(max-height: 639px), (orientation: landscape)');
   const review = reviewPath(game);
@@ -407,12 +407,7 @@ function Phone({ game, roundId, gameId, index, last, following, flipped, go, fol
           <ResultBlock outcome={game.outcome} names={{ w: feed.white.name, b: feed.black.name }} />
         </div>
       )}
-      <div className={mobile.evalRow} role="img" aria-label={evaluation ? `Evaluation ${formatEval(evaluation)}` : 'Evaluating'}>
-        <span className={mobile.evalTrack}>
-          <i style={{ width: `${white}%` }} />
-        </span>
-        <span className={mobile.evalNumber}>{formatEval(evaluation).replace(/^-/, '−') || '…'}</span>
-      </div>
+      <EvalStrip evaluation={evaluation} pending="…" />
       <div className={mobile.boardColumn}>
         {row(top)}
         <div className={mobile.boardWrap}>
