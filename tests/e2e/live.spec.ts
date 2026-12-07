@@ -97,7 +97,7 @@ test('broadcast game: opening history, novelty, time, accuracy, players and the 
   await expect(page).toHaveTitle('Broadcast vs Broadcast · Live | Plyback');
   const moves = page.getByRole('list', { name: 'Moves with time spent and time left' });
   // Black to move: their clock runs from the round's think time (2 minutes off 4:10), with a thinking line.
-  await expect(page.getByText(/^Thinking · 2m$/)).toBeVisible();
+  await expect(page.getByText(/^Thinking · 2m \d\ds$/)).toBeVisible();
   await expect(page.getByText(/^2:(0\d|10)$/)).toBeVisible();
   await expect(page.getByText('Broadcast may be delayed')).toBeVisible();
   const history = page.getByRole('region', { name: 'Opening history' });

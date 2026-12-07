@@ -9,8 +9,7 @@ import type { MasterGame, MasterPosition } from '@/lib/api/explorer';
 import { feedFromPgn, historyFromMoves } from '@/lib/live/feed';
 import { normaliseFen } from '@/lib/live/mastersServer';
 import { mastersKey, theoryLine } from '@/lib/live/theory';
-import { positionKey } from '@/lib/chess/fen';
-import { formatSpent, moveTimes, readTimeControl, runningClock, startingClock } from '@/lib/live/timing';
+import { formatSpent, moveTimes, thinkKey, readTimeControl, runningClock, startingClock } from '@/lib/live/timing';
 import type { LiveLobby } from '@/lib/live/types';
 import type { ReviewedMove } from '@/types';
 
@@ -68,8 +67,9 @@ describe('time per move', () => {
 
   it('formats spends briefly', () => {
     expect(formatSpent(12)).toBe('12s');
-    expect(formatSpent(23 * 60 + 10)).toBe('23m');
-    expect(formatSpent(3900)).toBe('1h05');
+    expect(formatSpent(23 * 60 + 10)).toBe('23m 10s');
+    expect(formatSpent(8 * 60 + 5.9)).toBe('8m 05s');
+    expect(formatSpent(3912)).toBe('1h 05m 12s');
   });
 });
 
@@ -219,7 +219,7 @@ describe('the running clock', () => {
     `[White "A"]\n[Black "B"]\n[Result "${result}"]\n[TimeControl "5400+30"]\n\n1. e4 { [%clk 1:30:00] } 1... e5 { [%clk 1:29:00] } 2. Nf3 { [%clk 1:23:17] } ${result}`;
   const feed = feedFromPgn(pgn());
   const times = moveTimes(feed.clocks ?? [], readTimeControl('5400+30'), false);
-  const key = positionKey(feed.fens.at(-1) as string);
+  const key = thinkKey(feed.fens.at(-1) as string);
 
   it('runs only the side to move, from its last [%clk]', () => {
     // Black to move: their last clock was 1:29:00.
@@ -233,11 +233,22 @@ describe('the running clock', () => {
     expect(runningSide(feed, times, { ...sample, key: 'an earlier position' }, 0)?.sample).toBeNull();
   });
 
+  it('matches the think time after a two-square pawn move, whatever the en passant field says', () => {
+    // The stream's position says "e3" after 2. e4; Lichess's round details say "-" (no capture possible).
+    const afterE4 = feedFromPgn(`[White "A"]\n[Black "B"]\n[TimeControl "5400+30"]\n\n1. Nf3 { [%clk 1:30:00] } 1... Nf6 { [%clk 1:29:00] } 2. e4 { [%clk 1:28:00] } *`);
+    const lichess = 'rnbqkb1r/pppppppp/5n2/8/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 0 2';
+    const sample = parseThinkTimes({ games: [{ id: 'G', fen: lichess, thinkTime: 788, status: '*' }] }, 0).G;
+    const clocks = moveTimes(afterE4.clocks ?? [], readTimeControl('5400+30'), false);
+    expect(runningSide(afterE4, clocks, sample, null)?.sample).toBe(sample);
+  });
+
   it('counts down from the think time exactly, or from arrival approximately, never below zero', () => {
     // Thinking 60s when asked, 30s ago: 90s.
     expect(runningClock(5340, { key, thinkTime: 60, fetchedAt: 1000 }, 0, 31_000)).toEqual({ left: 5250, thinking: 90, approximate: false });
     expect(runningClock(5340, null, 1000, 11_000)).toEqual({ left: 5330, thinking: 10, approximate: true });
     expect(runningClock(20, null, 0, 60_000).left).toBe(0);
+    // Opened mid-think, no think time yet: no guess counted from page load.
+    expect(runningClock(5340, null, null, 60_000)).toEqual({ left: 5340, thinking: null, approximate: false });
   });
 
   it("reads each ongoing board's think time from the round", () => {
@@ -252,7 +263,7 @@ describe('the running clock', () => {
       },
       5,
     );
-    expect(think).toEqual({ Board001: { key: positionKey(fen), thinkTime: 17, fetchedAt: 5 } });
+    expect(think).toEqual({ Board001: { key: thinkKey(fen), thinkTime: 17, fetchedAt: 5 } });
   });
 });
 

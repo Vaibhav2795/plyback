@@ -310,12 +310,15 @@ export function TimedMoves({ feed, rated, times, entries = [], bookRun, index, o
 
 /** "8 min", "12 s", "1 h 05 min": a spend in words. */
 export function spentWords(seconds: number): string {
-  if (seconds < 60) return `${Math.round(seconds)} s`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
-  return `${Math.floor(seconds / 3600)} h ${String(Math.round((seconds % 3600) / 60)).padStart(2, '0')} min`;
+  const total = Math.max(0, Math.floor(seconds));
+  const s = total % 60;
+  const m = Math.floor(total / 60) % 60;
+  const h = Math.floor(total / 3600);
+  // Read aloud, so no zero seconds: "8 min", "8 min 10 s", "1 h 5 min 12 s".
+  return [h && `${h} h`, (h || m) && `${m} min`, (s || !total || !(h || m)) && `${s} s`].filter(Boolean).join(' ');
 }
 
-/** A move's times in words: "spent 8 min", "1:15:30 left on the clock", "long think", "time trouble". */
+/** A move's times in words: "spent 8 min 10 s", "1:15:30 left on the clock", "long think", "time trouble". */
 export function timeWords(time: MoveTime): string[] {
   return [
     time.spent != null && `spent ${spentWords(time.spent)}`,

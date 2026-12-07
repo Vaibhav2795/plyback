@@ -123,16 +123,22 @@ function RunningClockText({ running, className }: { running: RunningSide; classN
   );
 }
 
-/** "Thinking · 14m", marked like a long think in the move list once it passes 10 minutes. */
+/** "Thinking · 14m 05s", marked like a long think in the move list once it passes 10 minutes. */
 function Thinking({ running, className }: { running: RunningSide; className?: string }) {
   const { thinking, approximate } = useRunningClock(running);
   return (
     <span className={cx(styles.thinking, className)}>
-      Thinking ·{' '}
-      <span className={cx(thinking > LONG_THINK_S && styles.longThink)}>
-        {approximate ? '~' : ''}
-        {formatSpent(thinking)}
-      </span>
+      Thinking
+      {/* No time until it is known: opening the page mid-think, Lichess's think time is a moment away. */}
+      {thinking != null && (
+        <>
+          {' · '}
+          <span className={cx(thinking > LONG_THINK_S && styles.longThink)}>
+            {approximate ? '~' : ''}
+            {formatSpent(thinking)}
+          </span>
+        </>
+      )}
     </span>
   );
 }

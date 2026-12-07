@@ -82,17 +82,28 @@ export function moveTimes(clocks: (number | undefined)[], control: TimeControlIn
   });
 }
 
-/** "12s", "23m", "1h05". */
+/** "12s", "23m 10s", "1h 05m 12s": whole seconds, rounded down so it never reads "60s". */
 export function formatSpent(seconds: number): string {
-  if (seconds < 60) return `${Math.round(seconds)}s`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)}m`;
-  const hours = Math.floor(seconds / 3600);
-  return `${hours}h${String(Math.round((seconds % 3600) / 60)).padStart(2, '0')}`;
+  const total = Math.max(0, Math.floor(seconds));
+  const s = total % 60;
+  const m = Math.floor(total / 60) % 60;
+  const h = Math.floor(total / 3600);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  if (h) return `${h}h ${pad(m)}m ${pad(s)}s`;
+  if (m) return `${m}m ${pad(s)}s`;
+  return `${s}s`;
 }
+
+/**
+ * Which position a think time is for: pieces, side to move and castling. Not the en passant square,
+ * which the PGN stream's positions give after every two-square pawn move and Lichess's round details
+ * only when a capture is possible, so the two would never match after such a move.
+ */
+export const thinkKey = (fen: string) => fen.split(' ').slice(0, 3).join(' ');
 
 /** The round's own measure of how long the side to move has been thinking, for one position. */
 export interface ThinkSample {
-  /** The position it is for (FEN without move counters), so it is never applied to a later move. */
+  /** The position it is for (see thinkKey), so it is never applied to a later move. */
   key: string;
   /** Seconds since the last move, as Lichess counted it when answering. */
   thinkTime: number;
@@ -103,18 +114,20 @@ export interface ThinkSample {
 export interface RunningClock {
   /** Seconds left on the running clock, never below zero. */
   left: number;
-  /** Seconds thinking on this move. */
-  thinking: number;
+  /** Seconds thinking on this move; null while unknown (the page opened mid-think, think time not in yet). */
+  thinking: number | null;
   /** True when timed from when the move reached us, not from Lichess's think time. */
   approximate: boolean;
 }
 
 /**
  * The side to move's clock, running: its last [%clk] less the time thinking since. Exact from the
- * round's thinkTime for this position when there is one, else from when the move reached us.
+ * round's thinkTime for this position when there is one, else from when the move reached us. With
+ * neither (the page has just opened), the clock stays at its last [%clk] instead of counting from page load.
  * Increments and time added at a control are already in the [%clk], so none are added here.
  */
-export function runningClock(lastClock: number, sample: ThinkSample | null, receivedAt: number, now: number): RunningClock {
-  const thinking = Math.max(0, sample ? sample.thinkTime + (now - sample.fetchedAt) / 1000 : (now - receivedAt) / 1000);
+export function runningClock(lastClock: number, sample: ThinkSample | null, receivedAt: number | null, now: number): RunningClock {
+  if (!sample && receivedAt == null) return { left: lastClock, thinking: null, approximate: false };
+  const thinking = Math.max(0, sample ? sample.thinkTime + (now - sample.fetchedAt) / 1000 : (now - (receivedAt ?? now)) / 1000);
   return { left: Math.max(0, lastClock - thinking), thinking, approximate: !sample };
 }

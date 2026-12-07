@@ -9,9 +9,8 @@
 // think time (how long the side to move has been thinking), which runs the clocks.
 import { useSyncExternalStore } from 'react';
 import { asArray, asNumber, asObject, asString } from '@/lib/api/parse';
-import { positionKey } from '@/lib/chess/fen';
 import { feedFromPgn, type Feed } from '@/lib/live/feed';
-import type { ThinkSample } from '@/lib/live/timing';
+import { thinkKey, type ThinkSample } from '@/lib/live/timing';
 import { pause, untilVisible, whileVisible } from '@/lib/visibility';
 
 const BASE = 'https://lichess.org';
@@ -27,8 +26,13 @@ export interface RoundBoard {
   board: number;
   feed: Feed;
   pgn: string;
-  /** When its newest move reached us (ms). */
-  receivedAt: number;
+  /**
+   * When its newest move reached us (ms); null when the board was already like this when the page
+   * first saw it, so how long ago that move was played is unknown.
+   */
+  receivedAt: number | null;
+  /** Made from the round's pairings, before the stream sent the game. */
+  pairing?: boolean;
 }
 
 export interface RoundPlayer {
@@ -90,7 +94,7 @@ export function parseThinkTimes(data: unknown, at: number): Record<string, Think
     const id = asString(game.id);
     const fen = asString(game.fen);
     const thinkTime = asNumber(game.thinkTime);
-    if (id && fen && thinkTime != null && asString(game.status) === '*') out[id] = { key: positionKey(fen), thinkTime, fetchedAt: at };
+    if (id && fen && thinkTime != null && asString(game.status) === '*') out[id] = { key: thinkKey(fen), thinkTime, fetchedAt: at };
   }
   return out;
 }
@@ -196,9 +200,12 @@ function setBoard(store: Store, pgn: string, pairing = false) {
   const known = store.state.boards.find((b) => b.id === id);
   if (known?.pgn === pgn || (pairing && known)) return;
   const feed = feedFromPgn(pgn);
-  // A new move restarts the thinking; the same moves again (a fixed tag, a result) don't.
-  const receivedAt = known && known.feed.moves.length === feed.moves.length ? known.receivedAt : Date.now();
-  const board: RoundBoard = { id, board: boardNumberOf(pgn), pgn, feed, receivedAt };
+  // A new move restarts the thinking; the same moves again (a fixed tag, a result) don't. A game
+  // the stream sends for the first time (opening the page, even after its pairing was shown) didn't
+  // get its last move just now, so it has no arrival time.
+  const firstSight = !known || (known.pairing && !pairing);
+  const receivedAt = firstSight ? null : known.feed.moves.length === feed.moves.length ? known.receivedAt : Date.now();
+  const board: RoundBoard = { id, board: boardNumberOf(pgn), pgn, feed, receivedAt, ...(pairing && { pairing: true }) };
   const boards = known ? store.state.boards.map((b) => (b.id === id ? board : b)) : [...store.state.boards, board].sort((a, b) => a.board - b.board);
   update(store, { boards, status: 'live' });
   // A game just ended: the standings have changed.

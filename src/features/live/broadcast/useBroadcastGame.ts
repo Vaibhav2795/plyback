@@ -8,9 +8,8 @@ import { accuracyOf } from '@/lib/analysis/turningPoints';
 import { emptyFeed, feedOutcome, type Feed } from '@/lib/live/feed';
 import type { Outcome } from '@/lib/chess/termination';
 import { notStartedLabel } from '../GameResult';
-import { positionKey } from '@/lib/chess/fen';
 import { chess960Number } from '@/lib/chess/variant';
-import { moveTimes, readTimeControl, type MoveTime, type ThinkSample } from '@/lib/live/timing';
+import { moveTimes, readTimeControl, thinkKey, type MoveTime, type ThinkSample } from '@/lib/live/timing';
 import type { EngineEval, Phase, Review, ReviewedMove, Side, VerboseMove } from '@/types';
 import { bookStates, useLiveEvals, type BookState } from '../viewer/useLiveEvals';
 import { useRound, type RoundPlayer, type RoundState } from './roundStore';
@@ -83,12 +82,12 @@ export interface RunningSide {
   lastClock: number;
   /** The round's think time for the current position, if it has one. */
   sample: ThinkSample | null;
-  /** When the newest move reached us (ms). */
-  receivedAt: number;
+  /** When the newest move reached us (ms), if we saw it arrive. */
+  receivedAt: number | null;
 }
 
 /** The side to move's clock to run: its last [%clk], and what times its thinking. */
-export function runningSide(feed: Feed, times: MoveTime[], sample: ThinkSample | undefined, receivedAt: number): RunningSide | null {
+export function runningSide(feed: Feed, times: MoveTime[], sample: ThinkSample | undefined, receivedAt: number | null): RunningSide | null {
   const fen = feed.fens.at(-1);
   if (!fen || feed.result) return null;
   const side = fen.split(' ')[1] as Side;
@@ -96,7 +95,7 @@ export function runningSide(feed: Feed, times: MoveTime[], sample: ThinkSample |
   for (let i = times.length - 1; i >= 0 && lastClock == null; i--) if ((i % 2 === 0) === (side === 'w')) lastClock = times[i].left;
   if (lastClock == null) return null;
   // A sample taken before the newest move describes an earlier position: not this think.
-  return { side, lastClock, sample: sample && sample.key === positionKey(fen) ? sample : null, receivedAt };
+  return { side, lastClock, sample: sample && sample.key === thinkKey(fen) ? sample : null, receivedAt };
 }
 
 /** Moves that count for accuracy: rated, and neither book nor forced. */
@@ -227,7 +226,7 @@ export function useBroadcastGame(roundId: string, gameId: string, focus: number 
   const waiting = scheduled ? notStartedLabel(round.startsAt, now) : null;
 
   const sample = round.think[gameId];
-  const receivedAt = board?.receivedAt ?? 0;
+  const receivedAt = board?.receivedAt ?? null;
   const running = useMemo(() => (board ? runningSide(feed, times, sample, receivedAt) : null), [board, feed, times, sample, receivedAt]);
 
   return {

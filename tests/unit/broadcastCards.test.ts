@@ -54,8 +54,8 @@ describe('the eval graph', () => {
 describe('move times in words', () => {
   it('reads a spend and the clock in full, for the title and screen readers', () => {
     expect(spentWords(12)).toBe('12 s');
-    expect(spentWords(8 * 60 + 10)).toBe('8 min');
-    expect(spentWords(3900)).toBe('1 h 05 min');
+    expect(spentWords(8 * 60 + 10)).toBe('8 min 10 s');
+    expect(spentWords(3912)).toBe('1 h 5 min 12 s');
     expect(timeWords({ spent: 480, left: 4530, longThink: false, trouble: false })).toEqual(['spent 8 min', '1:15:30 left on the clock']);
     expect(timeWords({ spent: null, left: 200, longThink: false, trouble: true })).toEqual(['3:20 left on the clock', 'time trouble']);
   });
