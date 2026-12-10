@@ -3,17 +3,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import text from '@/components/ui/text.module.css';
-import { meanAccuracy, moveAccuracy } from '@/lib/analysis/accuracy';
+import { gameAccuracy } from '@/lib/analysis/accuracy';
 import { classifyMove } from '@/lib/analysis/classify';
 import { COMPARE_SAMPLE } from '@/lib/constants';
 import { analyseRecords, eligibleGames } from '@/lib/stats/habitRun';
 import type { AnalysedGame, GameRecord } from '@/types';
 import type { Comparison } from './types';
 
-const gameAccuracy = (game: AnalysedGame) => meanAccuracy(game.moves.map((move, i) => (move.color === game.side ? moveAccuracy(classifyMove(game, i)) : null)));
+const accuracyIn = (game: AnalysedGame) =>
+  gameAccuracy(
+    game.moves,
+    game.moves.map((_, i) => classifyMove(game, i)),
+    (i) => game.moves[i].color === game.side,
+  );
 
 function average(games: AnalysedGame[]) {
-  const values = games.map(gameAccuracy).filter((v): v is number => v != null);
+  const values = games.map(accuracyIn).filter((v): v is number => v != null);
   return values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null;
 }
 

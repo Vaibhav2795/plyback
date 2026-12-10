@@ -157,6 +157,11 @@ function Coach({ review }: { review: Review }) {
           Better: {coach.better} →
         </button>
       )}
+      {coach.next && (
+        <p className={styles.hint}>
+          Best reply: <b>{coach.next}</b>
+        </p>
+      )}
     </div>
   );
 }

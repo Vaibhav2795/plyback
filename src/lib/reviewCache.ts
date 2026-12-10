@@ -26,8 +26,12 @@ export function cachedEvals(url: string, positions: number, minDepth: number = H
 /** Stores a finished analysis. */
 export const saveEvals = (url: string, depth: number, evals: EngineEval[]) => writeStorage(evalKey(url, depth), packEvals(evals));
 
-/** Whether to show the "Reviewed" tag: analysed at the default or the chosen depth. */
-export const isReviewed = (url: string, depth: number = DEFAULT_DEPTH) => !!readStorage(evalKey(url, DEFAULT_DEPTH)) || !!readStorage(evalKey(url, depth));
+/**
+ * Whether to show the "Reviewed" tag: opened as a review at any depth, including the shallower
+ * default of earlier versions, or at the chosen depth. Habit scans alone (their own depth) don't count.
+ */
+export const isReviewed = (url: string, depth: number = DEFAULT_DEPTH) =>
+  CACHE_DEPTHS.some((d) => d > HABITS_DEPTH && !!readStorage(evalKey(url, d))) || !!readStorage(evalKey(url, depth));
 
 /** The deepest saved analysis of a game, or null. */
 export function savedDepth(url: string): number | null {

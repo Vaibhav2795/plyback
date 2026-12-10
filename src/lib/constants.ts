@@ -11,12 +11,13 @@ export const TURNING_POINT_LOSS = 8;
 /* ---------- engine ---------- */
 export const ENGINE_URL = '/engine/stockfish-19-lite-single.js';
 export const DEPTH_OPTIONS = [10, 12, 14, 16] as const;
-export const DEFAULT_DEPTH = 12;
+/** Depth 12 missed most real mistakes on the lite network; 16 agrees far better with a full depth-20 check. */
+export const DEFAULT_DEPTH = 16;
 export const LIVE_DEPTH = 14;
 export const LIVE_LINES = 3;
 export const HABITS_DEPTH = 10;
 /** "Re-analyse deeper" choices. */
-export const DEEP_DEPTHS = [16, 20, 24] as const;
+export const DEEP_DEPTHS = [20, 24] as const;
 /** Every depth a saved analysis can have, shallow to deep. */
 export const CACHE_DEPTHS = [10, 12, 14, 16, 20, 24] as const;
 

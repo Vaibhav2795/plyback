@@ -1,6 +1,6 @@
 // What goes on the share image and in the share message.
-import { meanAccuracy, moveAccuracy } from '@/lib/analysis/accuracy';
 import { highlightMove } from '@/lib/analysis/highlight';
+import { accuracyOf } from '@/lib/analysis/turningPoints';
 import { detectTactics } from '@/lib/analysis/tactics';
 import { toUci } from '@/lib/chess/moves';
 import { CLASSIFICATIONS } from '@/lib/constants';
@@ -12,7 +12,7 @@ export type ShareMode = 'game' | 'move';
 
 function gameFace(review: Review, who: string, side: Side) {
   const best = highlightMove(review, side);
-  const accuracy = meanAccuracy(review.rated.map((m, i) => (review.moves[i].color === side ? moveAccuracy(m) : null)));
+  const accuracy = accuracyOf(review, (i) => review.moves[i].color === side);
   const big = accuracy != null ? `${accuracy.toFixed(0)}%` : '–';
   const mate = best?.san.endsWith('#') ? '#' : '';
   return {

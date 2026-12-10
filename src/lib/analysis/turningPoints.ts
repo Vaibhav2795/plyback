@@ -1,6 +1,6 @@
 import { TURNING_POINT_LOSS } from '@/lib/constants';
 import type { Review, ReviewedMove, Side } from '@/types';
-import { meanAccuracy, moveAccuracy } from './accuracy';
+import { gameAccuracy } from './accuracy';
 
 /** Moves that swung the game: mistakes, blunders and the larger inaccuracies. */
 export function turningPoints(rated: ReviewedMove[]) {
@@ -12,9 +12,9 @@ export function turningPoints(rated: ReviewedMove[]) {
   });
 }
 
-/** Accuracy over the moves that pass the test. */
+/** Accuracy over the moves that pass the test, weighted across the whole game as Lichess does. */
 export function accuracyOf(review: Pick<Review, 'rated' | 'moves'>, test: (index: number) => boolean): number | null {
-  return meanAccuracy(review.moves.map((_, i) => (review.rated[i] && test(i) ? moveAccuracy(review.rated[i]) : null)));
+  return gameAccuracy(review.moves, review.rated, test);
 }
 
 /** The numbers behind the one-paragraph summary of a player's game. */

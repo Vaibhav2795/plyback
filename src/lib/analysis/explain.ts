@@ -1,7 +1,7 @@
 // Plain-English reasons for why a move is good, and why the played move falls short.
 import { chessJsAt } from '@/lib/chess/variant';
 import { boardFromFen, FILES, otherSide, withTurn } from '@/lib/chess/fen';
-import { materialBalance, PIECE_NAMES, TRADE_VALUES } from '@/lib/chess/material';
+import { materialBalance, nonPawnMaterial, PIECE_NAMES, TRADE_VALUES } from '@/lib/chess/material';
 import { fromUci, playUci } from '@/lib/chess/moves';
 import type { EngineEval, PieceType, ReviewedMove, Side, VerboseMove } from '@/types';
 import { detectTactics, type Tactic } from './tactics';
@@ -14,6 +14,8 @@ export interface ReasonContext {
   pv?: string[];
   /** Evaluation from the mover's point of view. */
   cp?: number | null;
+  /** The opponent's move just before, so taking back on that square reads as a recapture. */
+  lastMove?: Pick<VerboseMove, 'to' | 'captured'> | null;
 }
 
 const name = (type: PieceType) => PIECE_NAMES[type];
@@ -68,9 +70,17 @@ interface MoveFacts {
 }
 const hasTactic = (facts: MoveFacts, ...ids: Tactic['id'][]) => facts.tactics.some((t) => ids.includes(t.id));
 
-function captureReasons({ after, move, side }: MoveFacts): string[] {
+function captureReasons({ after, move, side, context }: MoveFacts): string[] {
   if (!move.captured) return [];
   const captured = name(move.captured);
+  const lost = context.lastMove?.captured && context.lastMove.to === move.to ? context.lastMove.captured : null;
+  if (lost) {
+    const diff = TRADE_VALUES[move.captured] - TRADE_VALUES[lost];
+    if (diff > 0) return [`It takes the ${captured} that just captured on ${move.to}.`];
+    if (lost === move.captured) return [`It takes back the ${captured} on ${move.to}, so the ${captured} trade is even.`];
+    if (diff === 0) return [`It takes back on ${move.to}: ${name(lost)} for ${captured}, an even trade.`];
+    return [`It takes back the ${captured} on ${move.to}.`];
+  }
   const recapturable = capturesBy(after, otherSide(side)).some((m) => m.to === move.to);
   if (!recapturable) return [`It wins the ${captured} on ${move.to} for free: nothing can take back.`];
   if (TRADE_VALUES[move.captured] > TRADE_VALUES[move.piece]) return [`It wins material: your ${name(move.piece)} takes a ${captured}, which is worth more.`];
@@ -115,7 +125,7 @@ function mateThreatReasons(facts: MoveFacts): string[] {
     next.undo();
     return isMate;
   });
-  return mate ? [`It threatens ${mate.san} with checkmate.`] : [];
+  return mate ? [`It threatens ${mate.san.replace('#', '')} with checkmate.`] : [];
 }
 
 function defenceReasons({ fen, after, move, side }: MoveFacts): string[] {
@@ -156,13 +166,160 @@ function gainReasons({ fen, move, side, context }: MoveFacts): string[] {
   return worthSaying ? [`If play continues as the engine expects, you come out about ${materialWords(gain)} ahead.`] : [];
 }
 
-function fallbackReason({ fen, after, move, side }: MoveFacts): string {
-  const mobility = (position: string) => chessJsAt(withTurn(position, side)).moves().length;
-  const before = mobility(fen);
-  const now = mobility(after);
+/** Squares the piece on `square` can move to, with its own side to move. */
+function scope(fen: string, square: string, side: Side): number {
+  try {
+    return chessJsAt(withTurn(fen, side)).moves({ square, verbose: true }).length;
+  } catch {
+    return 0;
+  }
+}
+
+const DIRECTIONS: Record<'r' | 'b', [number, number][]> = {
+  r: [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ],
+  b: [
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1],
+  ],
+};
+const squareAt = (file: number, rank: number) => (file >= 0 && file < 8 && rank >= 1 && rank <= 8 ? `${FILES[file]}${rank}` : null);
+const lineName = (from: string, to: string) => (from[0] === to[0] ? `the ${from[0]}-file` : from[1] === to[1] ? `rank ${from[1]}` : 'the diagonal');
+
+/** The pieces met along each line from `square`, in order, for a rook-, bishop- or queen-like piece. */
+function raysFrom(fen: string, square: string, piece: PieceType) {
+  const board = boardFromFen(fen);
+  const kinds = piece === 'q' ? (['r', 'b'] as const) : piece === 'r' || piece === 'b' ? ([piece] as const) : [];
+  const file = FILES.indexOf(square[0]);
+  const rank = Number(square[1]);
+  return kinds.flatMap((kind) =>
+    DIRECTIONS[kind].map(([df, dr]) => {
+      const met: { square: string; type: PieceType; color: Side }[] = [];
+      for (let step = 1; ; step++) {
+        const at = squareAt(file + df * step, rank + dr * step);
+        if (!at) break;
+        const found = board.get(at);
+        if (found) met.push({ square: at, type: found.type, color: found.color });
+      }
+      return met;
+    }),
+  );
+}
+
+/** A long-range piece that now stares at something big, or joins another along an open line. */
+function lineReasons({ after, move, side }: MoveFacts): string[] {
+  if (!'rbq'.includes(move.piece)) return [];
+  for (const met of raysFrom(after, move.to, move.piece)) {
+    const [first, second] = met;
+    if (!first) continue;
+    // Doubled: another rook or queen of ours right behind on the same file (rows of back-rank pieces don't count).
+    if (first.color === side && move.piece !== 'b' && 'rq'.includes(first.type) && move.to[0] === first.square[0])
+      return [
+        move.piece === 'r' && first.type === 'r'
+          ? `It doubles the rooks on ${lineName(move.to, first.square)}, so they work together.`
+          : `It lines up the queen and rook on ${lineName(move.to, first.square)}.`,
+      ];
+    // An x-ray: one piece in between, then their king, or a piece worth more than ours.
+    if (second && second.color !== side && (second.type === 'k' || TRADE_VALUES[second.type] > TRADE_VALUES[move.piece]))
+      return [
+        first.color === side && first.type !== 'p'
+          ? `The ${name(move.piece)} lines up against the ${name(second.type)} on ${second.square} along ${lineName(move.to, second.square)}: once your ${name(first.type)} on ${first.square} moves, it attacks.`
+          : `The ${name(move.piece)} lines up against the ${name(second.type)} on ${second.square} along ${lineName(move.to, second.square)}, ready for when the line opens.`,
+      ];
+  }
+  return [];
+}
+
+/** A knight or bishop on a central square in the opponent's half that no enemy pawn can ever chase away. */
+function outpostReasons({ after, move, side }: MoveFacts): string[] {
+  if (!'nb'.includes(move.piece)) return [];
+  const rank = Number(move.to[1]);
+  const relative = side === 'w' ? rank : 9 - rank;
+  const file = FILES.indexOf(move.to[0]);
+  if (relative < 4 || relative > 6 || file < 2 || file > 5) return [];
+  const chasers = [...boardFromFen(after)].some(([s, p]) => {
+    if (p.type !== 'p' || p.color === side || Math.abs(FILES.indexOf(s[0]) - file) !== 1) return false;
+    return side === 'w' ? Number(s[1]) > rank : Number(s[1]) < rank;
+  });
+  if (chasers) return [];
+  return [`The ${name(move.piece)} settles on ${move.to}, a strong central square that no enemy pawn can chase it from.`];
+}
+
+/** A pawn that now attacks an enemy pawn: opening lines on purpose. */
+function breakReasons({ fen, after, move, side }: MoveFacts): string[] {
+  if (move.piece !== 'p' || move.captured) return [];
+  const board = boardFromFen(after);
+  const ahead = side === 'w' ? 1 : -1;
+  const file = FILES.indexOf(move.to[0]);
+  const rank = Number(move.to[1]);
+  const target = [-1, 1].map((df) => squareAt(file + df, rank + ahead)).find((sq) => sq && board.get(sq)?.type === 'p' && board.get(sq)?.color !== side);
+  if (!target || !boardFromFen(fen).get(target)) return [];
+  return [`It's a pawn break: it challenges the pawn on ${target} to open lines for your pieces.`];
+}
+
+function kingReasons({ fen, move }: MoveFacts): string[] {
+  if (move.piece !== 'k' || move.flags.includes('k') || move.flags.includes('q')) return [];
+  const centre = (sq: string) => Math.max(Math.abs(FILES.indexOf(sq[0]) - 3.5), Math.abs(Number(sq[1]) - 4.5));
+  const endgame = nonPawnMaterial(fen) <= 13;
+  if (endgame && centre(move.to) < centre(move.from)) return ['The king walks toward the centre: in an endgame it is a strong piece and should join in.'];
+  const edge = (sq: string) => Math.abs(FILES.indexOf(sq[0]) - 3.5);
+  if (!endgame && 'abgh'.includes(move.to[0]) && edge(move.to) > edge(move.from))
+    return ['It tucks the king into the corner, a step further from checks along open lines.'];
+  return [];
+}
+
+/** If the opponent was threatening mate in one and this move takes it away. */
+function stopsMateReasons({ fen, after, side, inCheck }: MoveFacts): string[] {
+  if (inCheck) return [];
+  const mateInOne = (position: string) => {
+    try {
+      const chess = chessJsAt(withTurn(position, otherSide(side)));
+      return chess.moves({ verbose: true }).find((candidate) => {
+        chess.move(candidate);
+        const mate = chess.in_checkmate();
+        chess.undo();
+        return mate;
+      });
+    } catch {
+      return undefined;
+    }
+  };
+  const threat = mateInOne(fen);
+  return threat && !mateInOne(after) ? [`It stops the threat of ${threat.san.replace('#', '')} with checkmate.`] : [];
+}
+
+/** What the engine's line does with this move: the mover's own next move in it. */
+function planReason({ fen, context }: MoveFacts): string | null {
+  const line = context.pv;
+  if (!line || line.length < 3) return null;
+  const chess = chessJsAt(fen);
+  const played = chess.move(fromUci(line[0]));
+  const reply = played && chess.move(fromUci(line[1]));
+  const next = reply && chess.move(fromUci(line[2]));
+  if (!next) return null;
+  if (next.captured) return `It sets up ${next.san}: after ${reply.san}, that wins the ${name(next.captured)} on ${next.to}.`;
+  return `It prepares ${next.san}, the engine's follow-up after ${reply.san}.`;
+}
+
+function fallbackReason(facts: MoveFacts): string {
+  const { fen, after, move, side, context } = facts;
+  const plan = planReason(facts);
+  if (plan) return plan;
+  const before = scope(fen, move.from, side);
+  const now = scope(after, move.to, side);
+  if (move.piece !== 'k' && move.piece !== 'p' && now >= before + 3)
+    return `The ${name(move.piece)} gets more active: ${now} squares to go to on ${move.to}, against ${before} on ${move.from}.`;
   if (move.piece === 'k') return 'It improves the king: safer, or more active if it is an endgame.';
-  if (now > before + 2) return `It activates your pieces: you'll have ${now} possible moves instead of ${before}.`;
-  return 'A solid move that keeps everything protected and gives the opponent nothing to attack.';
+  const cp = context.cp;
+  if (cp != null && cp >= 150) return 'A quiet move that keeps your advantage: no need to force anything.';
+  if (cp != null && cp <= -150) return 'In a difficult position, this is the most stubborn try.';
+  return 'A quiet move that keeps the position balanced.';
 }
 
 const cache = new Map<string, string[]>();
@@ -170,7 +327,14 @@ const cache = new Map<string, string[]>();
 /** Why a move is good: plain-language reasons, most important first. */
 export function reasons(fen: string, uci: string | null | undefined, context: ReasonContext = {}): string[] {
   if (!uci) return [];
-  const key = [fen, uci, context.mate ?? '', (context.pv ?? []).slice(0, 8).join(' '), context.cp ?? ''].join('|');
+  const key = [
+    fen,
+    uci,
+    context.mate ?? '',
+    (context.pv ?? []).slice(0, 8).join(' '),
+    context.cp ?? '',
+    context.lastMove ? `${context.lastMove.to}${context.lastMove.captured ?? ''}` : '',
+  ].join('|');
   const cached = cache.get(key);
   if (cached) return cached;
   const chess = chessJsAt(fen);
@@ -205,8 +369,13 @@ function explainMove(facts: MoveFacts): string[] {
     ...threatReasons(facts),
     ...mateThreatReasons(facts),
     ...defenceReasons(facts),
+    ...stopsMateReasons(facts),
     ...pieceReasons(facts),
+    ...outpostReasons(facts),
+    ...lineReasons(facts),
     ...pawnReasons(facts),
+    ...breakReasons(facts),
+    ...kingReasons(facts),
     ...gainReasons(facts),
   );
   if (!out.length) out.push(fallbackReason(facts));

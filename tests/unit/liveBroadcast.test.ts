@@ -129,7 +129,6 @@ describe('opening theory', () => {
     const line = theoryLine(long.fens, long.moves, map);
     expect(line.entries.map((e) => e.status)).toEqual(['novelty', 'out', 'out', 'out']);
   });
-
 });
 
 describe('the masters route', () => {
@@ -178,27 +177,33 @@ describe('the round stream', () => {
 });
 
 describe('accuracy so far', () => {
-  const r = (classification: string, loss: number, phase = 'Middlegame') => ({ classification, loss, phase }) as ReviewedMove;
+  const r = (classification: string, loss: number, phase = 'Middlegame') => ({ classification, loss, before: 60, after: 60 - loss, phase }) as ReviewedMove;
 
   it('needs five rated moves per player, and per phase', () => {
     const moves = Array.from({ length: 12 }, (_, i) => ({ color: i % 2 ? 'b' : 'w' }) as const);
-    // White: five rated middlegame moves. Black: four rated, a book move and a forced move.
+    // White: five rated middlegame moves. Black: six rated, a book and a forced move among them.
     const rated = [
-      r('best', 0), r('book', 0, 'Opening'),
-      r('best', 0), r('forced', 0),
-      r('good', 3), r('best', 0),
-      r('blunder', 40), r('best', 0),
-      r('best', 0), r('inaccuracy', 8),
-      null, r('best', 0, 'Endgame'),
+      r('best', 0),
+      r('book', 0, 'Opening'),
+      r('best', 0),
+      r('forced', 0),
+      r('good', 3),
+      r('best', 0),
+      r('blunder', 40),
+      r('best', 0),
+      r('best', 0),
+      r('inaccuracy', 8),
+      null,
+      r('best', 0, 'Endgame'),
     ];
     const [white, black] = accuracySoFar([...moves], rated);
     expect(white.count).toBe(5);
     expect(white.overall).not.toBeNull();
     expect(white.phases.Middlegame).toBe(white.overall);
     expect(white.phases.Opening).toBeNull();
-    // Book and forced moves don't count: Black has four.
-    expect(black.count).toBe(4);
-    expect(black.overall).toBeNull();
+    // Book and forced moves count, as on Lichess: Black has six, but only four in the middlegame.
+    expect(black.count).toBe(6);
+    expect(black.overall).not.toBeNull();
     expect(black.phases.Middlegame).toBeNull();
   });
 });
@@ -235,7 +240,9 @@ describe('the running clock', () => {
 
   it('matches the think time after a two-square pawn move, whatever the en passant field says', () => {
     // The stream's position says "e3" after 2. e4; Lichess's round details say "-" (no capture possible).
-    const afterE4 = feedFromPgn(`[White "A"]\n[Black "B"]\n[TimeControl "5400+30"]\n\n1. Nf3 { [%clk 1:30:00] } 1... Nf6 { [%clk 1:29:00] } 2. e4 { [%clk 1:28:00] } *`);
+    const afterE4 = feedFromPgn(
+      `[White "A"]\n[Black "B"]\n[TimeControl "5400+30"]\n\n1. Nf3 { [%clk 1:30:00] } 1... Nf6 { [%clk 1:29:00] } 2. e4 { [%clk 1:28:00] } *`,
+    );
     const lichess = 'rnbqkb1r/pppppppp/5n2/8/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 0 2';
     const sample = parseThinkTimes({ games: [{ id: 'G', fen: lichess, thinkTime: 788, status: '*' }] }, 0).G;
     const clocks = moveTimes(afterE4.clocks ?? [], readTimeControl('5400+30'), false);

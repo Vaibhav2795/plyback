@@ -27,6 +27,7 @@ import { LiveClock } from '../LiveClock';
 import { LIVE_DEPTH, useLiveEvals } from './useLiveEvals';
 import type { FeedState } from './useFeed';
 import styles from './LiveGame.module.css';
+import { EngineSuggestion, SUGGESTION_COLOUR, suggestedArrow, useLinePreview } from './EngineSuggestion';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 /** The ratings worth a badge in the list: the ones that change the game. The rest are plain moves. */
@@ -167,6 +168,8 @@ export function LiveGameView({ state, url: fallbackUrl, reviewPath }: Props) {
   const index = viewing == null ? last : Math.min(viewing, last);
   const { evals, rated, failed } = useLiveEvals(feed.fens, feed.moves, index);
   const go = (next: number) => setViewing(next >= last ? null : Math.max(0, next));
+  // A line from the engine's suggestion shown on the board instead of the game position.
+  const line = useLinePreview(feed.fens[index] ?? null);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -222,7 +225,15 @@ export function LiveGameView({ state, url: fallbackUrl, reviewPath }: Props) {
           <div className={styles.boardRow}>
             <EvalBar evaluation={evaluation} flipped={flipped} />
             {fen ? (
-              <MiniBoard fen={fen} flipped={flipped} highlight={move ? [move.from, move.to] : undefined} className={styles.board} coordinates />
+              <MiniBoard
+                fen={line.shown?.fen ?? fen}
+                flipped={flipped}
+                highlight={line.shown ? [line.shown.move.from, line.shown.move.to] : move ? [move.from, move.to] : undefined}
+                arrow={line.preview ? line.nextArrow : suggestedArrow(fen, evaluation)}
+                arrowColour={SUGGESTION_COLOUR}
+                className={styles.board}
+                coordinates
+              />
             ) : (
               <span className={cx(styles.board, styles.loading)}>
                 <Spinner />
@@ -270,6 +281,17 @@ export function LiveGameView({ state, url: fallbackUrl, reviewPath }: Props) {
             </span>
           </div>
           {fen && <Verdict feed={feed} index={index} rated={rated} evals={evals} />}
+          {fen && (
+            <EngineSuggestion
+              fen={fen}
+              ply={firstPly(feed) + index}
+              evaluation={evaluation}
+              lastMove={move}
+              failed={failed}
+              preview={line.preview}
+              onPreview={line.setPreview}
+            />
+          )}
           <Moves feed={feed} rated={rated} index={index} onSelect={go} />
           {review && (
             <Link href={review} className={styles.review}>

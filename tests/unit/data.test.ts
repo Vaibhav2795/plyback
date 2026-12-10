@@ -54,7 +54,10 @@ describe('storage', () => {
     expect(cachedEvals('https://x/1', 1, 10)?.[0].pv).toEqual(['e2e4', 'e7e5']);
     expect(cachedEvals('https://x/1', 1, 14)).toBeNull();
     expect(cachedEvals('https://x/1', 2, 10)).toBeNull();
+    // Reviewed at the old default (12) still counts now that the default is deeper; a habit scan alone doesn't.
     expect(isReviewed('https://x/1')).toBe(true);
+    saveEvals('https://x/2', 10, [{ cp: 0, mate: null, best: null, pv: [] }]);
+    expect(isReviewed('https://x/2')).toBe(false);
   });
   it('remembers recent players in the stored form', () => {
     const items = fakeStorage();

@@ -521,7 +521,8 @@ export function AccuracyCard({
         Accuracy
         {soFar && <span className={styles.soFar}>so far</span>}
         <InfoTip label="About accuracy">
-          Based on {counted} rated {counted === 1 ? 'move' : 'moves'}. Book and forced moves don&apos;t count.
+          Based on {counted} rated {counted === 1 ? 'move' : 'moves'}, worked out the way Lichess does: moves in sharp positions weigh more, and a few bad moves
+          pull it down hard.
         </InfoTip>
       </h3>
       <table className={styles.accuracy}>

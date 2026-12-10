@@ -18,6 +18,7 @@ import { useSheet } from '@/components/ui/overlays';
 import { Spinner } from '@/components/ui/Spinner';
 import text from '@/components/ui/text.module.css';
 import { coachFor, MOVE_MARKS } from '@/features/replay/mobile/coach';
+import { EngineSuggestion, SUGGESTION_COLOUR, suggestedArrow, useLinePreview } from '../viewer/EngineSuggestion';
 import mobile from '@/features/replay/mobile/MobileReplay.module.css';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -34,7 +35,19 @@ import { gameTitle, LiveNow, moveNumberOf, ResultBlock, ResultTag } from '../Gam
 import { LIVE_DEPTH } from '../viewer/useLiveEvals';
 import { EvalBar } from '../viewer/LiveGameView';
 import live from '../viewer/LiveGame.module.css';
-import { AccuracyCard, BoardsGrid, cardsLayout, Credit, LiveEvalGraph, OpeningCard, PlayersCard, StandingsTable, TheoryLineNote, TimedMoves, TimeLegend } from './parts';
+import {
+  AccuracyCard,
+  BoardsGrid,
+  cardsLayout,
+  Credit,
+  LiveEvalGraph,
+  OpeningCard,
+  PlayersCard,
+  StandingsTable,
+  TheoryLineNote,
+  TimedMoves,
+  TimeLegend,
+} from './parts';
 import { DetailTabs, hasBoards, useDetailTab, type DetailTab } from './DetailTabs';
 import { useBroadcastGame, type BroadcastGame, type PlayerDetails, type RunningSide } from './useBroadcastGame';
 import { countTourView } from './countView';
@@ -65,7 +78,7 @@ interface ViewProps {
 }
 
 /** The verdict and Replay's one-sentence explanation for the move shown, plus its place in theory. */
-function Coach({ game, index, compact }: { game: BroadcastGame; index: number; compact?: boolean }) {
+function Coach({ game, index, compact, next = true }: { game: BroadcastGame; index: number; compact?: boolean; next?: boolean }) {
   const { feed, theory, engineFailed } = game;
   const entry = theory.entries[index - 1];
   if (index === 0)
@@ -90,6 +103,11 @@ function Coach({ game, index, compact }: { game: BroadcastGame; index: number; c
           </p>
           {coach.text && <p className={cx(styles.coachText, compact && styles.clamped)}>{coach.text}</p>}
           {coach.better && <p className={text.small}>Better was {coach.better}.</p>}
+          {next && coach.next && (
+            <p className={text.small}>
+              Best reply: <b>{coach.next}</b>
+            </p>
+          )}
         </>
       ) : (
         <p className={cx(styles.coachTitle, text.mute)}>
@@ -181,7 +199,14 @@ function tabPanels(game: BroadcastGame, roundId: string, gameId: string, moves: 
   return {
     moves,
     accuracy: () => (
-      <AccuracyCard accuracy={game.accuracy} players={game.players} ratedCount={game.ratedCount} total={feed.moves.length} over={!!feed.result} inBook={allTheory(game)} />
+      <AccuracyCard
+        accuracy={game.accuracy}
+        players={game.players}
+        ratedCount={game.ratedCount}
+        total={feed.moves.length}
+        over={!!feed.result}
+        inBook={allTheory(game)}
+      />
     ),
     players: () => <PlayersCard players={game.players} />,
     standings: () => <StandingsTable standings={round.standings} highlight={[feed.white.name, feed.black.name]} />,
@@ -197,6 +222,7 @@ function Desktop({ game, roundId, gameId, index, last, following, flipped, go, f
   const fen = latest ?? feed.fens[index] ?? null;
   const move = !latest && index > 0 ? feed.moves[index - 1] : null;
   const evaluation = evals[index];
+  const line = useLinePreview(latest ? null : fen);
   const [top, bottom] = flipped ? (['w', 'b'] as const) : (['b', 'w'] as const);
   const review = reviewPath(game);
   const movesPanel = (
@@ -207,9 +233,29 @@ function Desktop({ game, roundId, gameId, index, last, following, flipped, go, f
           {game.engineFailed ? 'The engine could not start.' : evaluation ? `Stockfish · depth ${LIVE_DEPTH}` : 'Stockfish is thinking…'}
         </span>
       </div>
-      {fen && <Coach game={game} index={index} />}
+      {fen && <Coach game={game} index={index} next={false} />}
+      {fen && !latest && (
+        <EngineSuggestion
+          fen={fen}
+          ply={index}
+          evaluation={evaluation}
+          lastMove={move}
+          failed={game.engineFailed}
+          preview={line.preview}
+          onPreview={line.setPreview}
+        />
+      )}
       <OpeningCard feed={feed} entries={theory.entries} index={index} theoryPlies={theory.theoryPlies} unavailable={theory.unavailable} onSelect={go} />
-      <TimedMoves feed={feed} rated={rated} times={game.times} entries={theory.entries} bookRun={game.bookRun} index={index} onSelect={go} className={styles.panelMoves} />
+      <TimedMoves
+        feed={feed}
+        rated={rated}
+        times={game.times}
+        entries={theory.entries}
+        bookRun={game.bookRun}
+        index={index}
+        onSelect={go}
+        className={styles.panelMoves}
+      />
       <TimeLegend />
       {review && (
         <Link href={review} className={live.review}>
@@ -260,7 +306,15 @@ function Desktop({ game, roundId, gameId, index, last, following, flipped, go, f
           <div className={live.boardRow}>
             <EvalBar evaluation={evaluation} flipped={flipped} />
             {fen ? (
-              <MiniBoard fen={fen} flipped={flipped} highlight={move ? [move.from, move.to] : undefined} className={cx(live.board, styles.mainBoard)} coordinates />
+              <MiniBoard
+                fen={line.shown?.fen ?? fen}
+                flipped={flipped}
+                highlight={line.shown ? [line.shown.move.from, line.shown.move.to] : move ? [move.from, move.to] : undefined}
+                arrow={line.preview ? line.nextArrow : latest ? null : suggestedArrow(fen, evaluation)}
+                arrowColour={SUGGESTION_COLOUR}
+                className={cx(live.board, styles.mainBoard)}
+                coordinates
+              />
             ) : (
               <span className={cx(live.board, styles.mainBoard, live.loading)}>
                 <Spinner />
@@ -299,7 +353,14 @@ function Desktop({ game, roundId, gameId, index, last, following, flipped, go, f
       <div className={cx(styles.cards, styles[`cards_${cardsLayout(round.standings?.length ?? 0)}`])}>
         <div className={styles.cardColumn}>
           <div className={styles.card}>
-            <AccuracyCard accuracy={game.accuracy} players={game.players} ratedCount={game.ratedCount} total={feed.moves.length} over={!!feed.result} inBook={allTheory(game)} />
+            <AccuracyCard
+              accuracy={game.accuracy}
+              players={game.players}
+              ratedCount={game.ratedCount}
+              total={feed.moves.length}
+              over={!!feed.result}
+              inBook={allTheory(game)}
+            />
           </div>
           <div className={styles.card}>
             <h3 className={styles.sectionTitle}>Players</h3>
@@ -346,7 +407,16 @@ function Phone({ game, roundId, gameId, index, last, following, flipped, go, fol
       </section>
       <section aria-label="Time per move">
         <h3 className={styles.sectionTitle}>Time</h3>
-        <TimedMoves feed={feed} rated={rated} times={game.times} entries={theory.entries} bookRun={game.bookRun} index={index} onSelect={go} className={styles.sheetMoves} />
+        <TimedMoves
+          feed={feed}
+          rated={rated}
+          times={game.times}
+          entries={theory.entries}
+          bookRun={game.bookRun}
+          index={index}
+          onSelect={go}
+          className={styles.sheetMoves}
+        />
         <TimeLegend />
       </section>
     </>
@@ -405,7 +475,9 @@ function Phone({ game, roundId, gameId, index, last, following, flipped, go, fol
           </button>
         )}
         {!game.outcome && (
-          <span className={styles.phoneStatus}>{status === 'connecting' ? <Spinner /> : waiting ? <span className={text.mute}>{waiting}</span> : <LiveNow />}</span>
+          <span className={styles.phoneStatus}>
+            {status === 'connecting' ? <Spinner /> : waiting ? <span className={text.mute}>{waiting}</span> : <LiveNow />}
+          </span>
         )}
       </header>
       {game.outcome && (

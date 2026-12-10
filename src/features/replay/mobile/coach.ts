@@ -3,10 +3,11 @@
 import { accuracyOf } from '@/lib/analysis/turningPoints';
 import { reasons, whatWentWrong } from '@/lib/analysis/explain';
 import { formatEval } from '@/lib/analysis/winPercent';
-import { moveNumber, playUci, toUci } from '@/lib/chess/moves';
+import { fromUci, moveNumber, playUci, toUci } from '@/lib/chess/moves';
+import { chessJsAt } from '@/lib/chess/variant';
 import { CLASSIFICATIONS, ERROR_CLASSES } from '@/lib/constants';
 import { endReasonLabel } from '@/lib/stats/records';
-import type { Classification, Review } from '@/types';
+import type { Classification, Review, VerboseMove } from '@/types';
 
 /** Small text markers in the move strip. */
 export const MOVE_MARKS: Partial<Record<Classification, string>> = { best: '!', inaccuracy: '?!', mistake: '?', blunder: '??' };
@@ -20,10 +21,44 @@ export interface MoveCoach {
   text: string;
   /** The engine's move, when it differs from the one played. */
   better: string | null;
+  /** The engine's best move in the position after this one, with how it goes on: "36…Rc8 37.Nf5 g6". */
+  next: string | null;
 }
 
 const mateFor = (mate: number | null, sign: number) => (mate != null && mate * sign > 0 ? mate * sign : null);
 const minus = (text: string) => text.replace(/^-/, '−');
+
+/** One move of an engine line, played out: its numbered label and the position after it. */
+export interface LineStep {
+  /** "36…Rc8", or just "g6" mid-pair. */
+  label: string;
+  fen: string;
+  move: VerboseMove;
+}
+
+/** An engine line from the position at `ply`, move by move, up to `limit` moves. */
+export function lineSteps(fen: string, ply: number, line: string[] | undefined, limit = 3): LineStep[] {
+  const steps: LineStep[] = [];
+  if (!line?.length) return steps;
+  try {
+    const chess = chessJsAt(fen);
+    for (const [k, uci] of line.slice(0, limit).entries()) {
+      const move = chess.move(fromUci(uci));
+      if (!move) break;
+      const index = ply + k;
+      steps.push({ label: k === 0 || index % 2 === 0 ? `${moveNumber(index)}${move.san}` : move.san, fen: chess.fen(), move });
+    }
+  } catch {
+    // A line that doesn't fit the position: as far as it went.
+  }
+  return steps;
+}
+
+/** An engine line from the position at `ply`, numbered: "36…Rc8 37.Nf5 g6". */
+export function numberedLine(fen: string, ply: number, line: string[] | undefined, limit = 3): string | null {
+  const steps = lineSteps(fen, ply, line, limit);
+  return steps.length ? steps.map((step) => step.label).join(' ') : null;
+}
 
 /** The card for the move that led to `ply`, or null before the engine has rated it. */
 export function coachFor(review: Review, ply: number): MoveCoach | null {
@@ -46,6 +81,7 @@ export function coachFor(review: Review, ply: number): MoveCoach | null {
       const isBest = uci === before.best;
       text =
         reasons(fen, uci, {
+          lastMove: review.moves[index - 1],
           mate: isBest ? mateFor(before.mate, sign) : null,
           pv: isBest ? before.pv : [uci, ...after.pv],
           cp: sign * (isBest ? before.cp : after.cp),
@@ -63,6 +99,7 @@ export function coachFor(review: Review, ply: number): MoveCoach | null {
     change: before && after ? `${minus(formatEval(before))} → ${minus(formatEval(after))}` : '',
     text,
     better: showBetter ? best.san : null,
+    next: numberedLine(review.fens[ply], ply, review.evals[ply]?.pv),
   };
 }
 

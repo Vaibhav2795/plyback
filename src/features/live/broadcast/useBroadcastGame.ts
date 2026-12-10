@@ -98,8 +98,8 @@ export function runningSide(feed: Feed, times: MoveTime[], sample: ThinkSample |
   return { side, lastClock, sample: sample && sample.key === thinkKey(fen) ? sample : null, receivedAt };
 }
 
-/** Moves that count for accuracy: rated, and neither book nor forced. */
-const counts = (move: ReviewedMove | null | undefined): move is ReviewedMove => !!move && move.classification !== 'book' && move.classification !== 'forced';
+/** Moves that count for accuracy: every rated one, book and forced included, as on Lichess. */
+const counts = (move: ReviewedMove | null | undefined): move is ReviewedMove => !!move;
 
 /**
  * Accuracy per side, overall and by phase, over the moves rated so far. Each figure needs
